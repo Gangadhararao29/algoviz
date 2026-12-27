@@ -1,4 +1,4 @@
-# Builds the website and the VS Code extension, and checks the Python, Java and C++ tracers, on every push and pull request.
+# Builds the website and the VS Code extension, and checks the Python, Java, C++ and C# tracers, on every push and pull request.
 name: CI
 
 on:
@@ -54,6 +54,16 @@ jobs:
 
       - name: Check C++ tracer on every template
         run: npx --yes tsx scripts/check-cpp-tracer.mts
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Check C# extension tracer
+        run: npm run test:csharp
+
+      - name: Check shared contract and trace fixtures
+        run: npm run test:fixtures
 
       - name: Install extension dependencies
         working-directory: algoviz-extension
