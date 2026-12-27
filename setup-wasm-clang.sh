@@ -5,12 +5,11 @@
 # Downloads the pre-built Clang-to-Wasm binaries and places them
 # in public/wasm-clang/ for the browser to load.
 #
-# These files are NOT checked into git (they're in .gitignore).
-# Run this script once after cloning the repo if you want
-# local C++ execution without Wandbox.
+# These binaries are large (~60MB total). If they are already present in
+# public/wasm-clang/, this script exits without re-downloading.
 #
-# Without these files, AlgoViz will gracefully fall back to the
-# Wandbox API for C++ execution.
+# Without these files, AlgoViz falls back to the remote Godbolt API (GCC)
+# for C++ execution.
 #
 
 set -e
