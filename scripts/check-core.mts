@@ -1,0 +1,121 @@
+// Unit checks for core pure utilities (no browser or remote compiler required).
+// Run from the repository root:  npx tsx scripts/check-core.mts
+import assert from 'node:assert/strict';
+import { processTimelineDiffEngine } from '../frontend/utils/timelineStateEngine';
+import { parseCppTraceOutput } from '../backend/sandbox/runtime/parseCppTrace';
+import { analyzeComplexity } from '../backend/analysis/complexity';
+import { inputLine } from '../frontend/utils/programInput';
+import type { Timeline } from '../types';
+
+// 1. Timeline structural-sharing statistics (regression test for BUG-01)
+{
+  const raw: Timeline = [
+    { line: 1, variables: { arr: [1, 2, 3], i: 0 }, callStack: ['main'], consoleOutput: [] },
+    { line: 2, variables: { arr: [1, 2, 3], i: 1 }, callStack: ['main'], consoleOutput: [] },
+    { line: 3, variables: { arr: [1, 2, 3], i: 2 }, callStack: ['main'], consoleOutput: [] },
+  ];
+  const result = processTimelineDiffEngine(raw);
+  assert.equal(result.steps.length, 3);
+  assert.strictEqual(
+    result.steps[1].variables.arr,
+    result.steps[0].variables.arr,
+    'identical arrays should reuse the previous reference',
+  );
+  // 2 of 3 steps reused `arr` => 67%
+  assert.equal(result.memorySavingsPercent, 67);
+}
+
+// 2. Swap detection across two consecutive array writes
+{
+  const raw: Timeline = [
+    { line: 1, variables: { a: [5, 1] }, callStack: ['main'], consoleOutput: [] },
+    { line: 2, variables: { a: [1, 1] }, callStack: ['main'], consoleOutput: [] },
+    { line: 3, variables: { a: [1, 5] }, callStack: ['main'], consoleOutput: [] },
+  ];
+  const result = processTimelineDiffEngine(raw);
+  assert.ok(
+    result.steps[2].events?.some(
+      (e) => e.type === 'swap' && e.variable === 'a' && e.indices?.join(',') === '0,1',
+    ),
+    'temporary-variable swap should emit a swap event',
+  );
+}
+
+// 3. C++ trace output parser
+{
+  const stdout = [
+    'hello before',
+    '__TRACE__{"line":4,"variables":{"x":1},"callStack":["main"],"events":[]}__TRACE__',
+    '__TRACE__{not-json}__TRACE__',
+    'middle',
+    '__TRACE__{"line":5,"variables":{"x":2}}__TRACE__',
+    'trailing line',
+  ].join('\n');
+  const origWarn = console.warn;
+  let warnings = 0;
+  console.warn = () => {
+    warnings++;
+  };
+  try {
+    const timeline = parseCppTraceOutput(stdout, 'Test');
+    assert.equal(warnings, 1, 'malformed trace block should warn once');
+    assert.equal(timeline.length, 2);
+    assert.deepEqual(
+      timeline[0].consoleOutput.map((l) => l.message),
+      ['hello before'],
+    );
+    assert.deepEqual(timeline[1].callStack, ['main']);
+    assert.deepEqual(
+      timeline[1].consoleOutput.map((l) => l.message),
+      ['middle', 'trailing line'],
+    );
+  } finally {
+    console.warn = origWarn;
+  }
+}
+
+// 4. Complexity analysis (JS AST)
+{
+  const bubble = `
+    function sort(arr) {
+      for (let i = 0; i < arr.length; i++) {
+        for (let j = 0; j < arr.length - i - 1; j++) {
+          if (arr[j] > arr[j + 1]) {
+            const t = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = t;
+          }
+        }
+      }
+    }
+  `;
+  const analysis = analyzeComplexity(bubble, [
+    { line: 3, variables: { arr: [3, 1, 2] }, callStack: ['sort'], consoleOutput: [] },
+  ]);
+  assert.equal(analysis.estimate.notation, 'O(n^2)');
+  assert.equal(analysis.maxLoopDepth, 2);
+
+  const fib = `
+    function fib(n) {
+      if (n <= 1) return n;
+      return fib(n - 1) + fib(n - 2);
+    }
+  `;
+  const fibAnalysis = analyzeComplexity(fib, [
+    { line: 4, variables: { n: 3 }, callStack: ['main', 'fib', 'fib'], consoleOutput: [] },
+  ]);
+  assert.equal(fibAnalysis.estimate.notation, 'O(2^n)');
+  assert.equal(fibAnalysis.hasBranchingRecursion, true);
+}
+
+// 5. Input detection ignores comments and strings
+{
+  assert.equal(inputLine('// prompt("ignored")\nconst x = 1;', 'javascript'), 0);
+  assert.equal(inputLine('const x = prompt("name");', 'javascript'), 1);
+  assert.equal(inputLine('# input()\nx = 1', 'python'), 0);
+  assert.equal(inputLine('x = 1\ny = input()', 'python'), 2);
+  assert.equal(inputLine('/* cin >> x; */\nint main() { return 0; }', 'c++'), 0);
+  assert.equal(inputLine('int main() {\n  int n;\n  cin >> n;\n}', 'c++'), 3);
+  assert.equal(inputLine('// System.in\nclass Main {}', 'java'), 0);
+  assert.equal(inputLine('class Main { Scanner sc = new Scanner(System.in); }', 'java'), 1);
+}
+
+console.log('Passed all core utility checks.');

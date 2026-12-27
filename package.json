@@ -8,6 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test:core": "npx --yes tsx scripts/check-core.mts",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"frontend/**/*.{ts,tsx,css}\" \"backend/**/*.{ts,tsx}\""
   },
   "dependencies": {

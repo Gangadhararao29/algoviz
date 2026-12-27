@@ -30,6 +30,14 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Lint and typecheck
+        run: |
+          npm run lint
+          npm run typecheck
+
+      - name: Check core utilities
+        run: npm run test:core
+
       - name: Build website
         run: npm run build
 

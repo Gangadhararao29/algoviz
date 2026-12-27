@@ -17,8 +17,9 @@ for (const template of CPP_TEMPLATES) {
   writeFileSync(file, await new CppInstrumenter().instrument(template.code));
   try {
     execFileSync(cxx, ['-std=c++17', '-fsyntax-only', file], { stdio: 'pipe' });
-  } catch (error: any) {
-    const first = String(error.stderr).split('\n').find((line) => line.includes('error')) || 'unknown error';
+  } catch (error: unknown) {
+    const stderr = error && typeof error === 'object' && 'stderr' in error ? String(error.stderr) : '';
+    const first = stderr.split('\n').find((line) => line.includes('error')) || 'unknown error';
     failures.push(`${template.name}: ${first}`);
   }
 }
