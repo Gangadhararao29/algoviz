@@ -51,7 +51,7 @@ const Controls: React.FC<ControlsProps> = ({
     'border-[2px] border-slate-900 dark:border-[var(--dark-border)] bg-white dark:bg-[var(--dark-surface-2)] shadow-[2px_2px_0_#0f172a] dark:shadow-[2px_2px_0_var(--dark-shadow)]';
 
   const getPctFromEvent = useCallback(
-    (e: React.MouseEvent | MouseEvent | React.TouchEvent | TouchEvent) => {
+    (e: React.PointerEvent | PointerEvent | React.MouseEvent | MouseEvent | React.TouchEvent | TouchEvent) => {
       if (!trackRef.current) return null;
       const rect = trackRef.current.getBoundingClientRect();
       const clientX = 'touches' in e ? (e.touches[0]?.clientX ?? 0) : (e as MouseEvent).clientX;
@@ -61,15 +61,15 @@ const Controls: React.FC<ControlsProps> = ({
     [],
   );
 
-  const handleMouseDown = useCallback(
-    (e: React.MouseEvent) => {
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent) => {
       e.preventDefault();
       isDragging.current = true;
       setIsDraggingState(true);
       const pct = getPctFromEvent(e);
       if (pct !== null) onSeek(pct);
 
-      const onMove = (ev: MouseEvent) => {
+      const onMove = (ev: PointerEvent) => {
         if (!isDragging.current) return;
         const p = getPctFromEvent(ev);
         if (p !== null) onSeek(p);
@@ -77,13 +77,35 @@ const Controls: React.FC<ControlsProps> = ({
       const onUp = () => {
         isDragging.current = false;
         setIsDraggingState(false);
-        window.removeEventListener('mousemove', onMove);
-        window.removeEventListener('mouseup', onUp);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
       };
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('mouseup', onUp);
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
     },
     [getPctFromEvent, onSeek],
+  );
+
+  const handleScrubberKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (totalSteps <= 1) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        onNext();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        onPrev();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        onSeek(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        onSeek(100);
+      }
+    },
+    [totalSteps, onNext, onPrev, onSeek],
   );
 
   const handleMouseMove = useCallback(
@@ -169,10 +191,18 @@ const Controls: React.FC<ControlsProps> = ({
         {/* Drag scrubber */}
         <div
           ref={trackRef}
-          className="relative flex items-center h-5 cursor-pointer select-none"
-          onMouseDown={handleMouseDown}
+          role="slider"
+          tabIndex={totalSteps > 1 ? 0 : -1}
+          aria-label="Execution step scrubber"
+          aria-valuemin={totalSteps > 0 ? 1 : 0}
+          aria-valuemax={totalSteps}
+          aria-valuenow={totalSteps > 0 ? currentStep + 1 : 0}
+          aria-valuetext={totalSteps > 0 ? `Step ${currentStep + 1} of ${totalSteps}` : 'No steps'}
+          className="relative flex items-center h-5 cursor-pointer select-none touch-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+          onPointerDown={handlePointerDown}
           onMouseMove={handleMouseMove}
           onMouseLeave={() => setHoverPct(null)}
+          onKeyDown={handleScrubberKeyDown}
         >
           <div className="absolute left-0 right-0 h-2 bg-slate-200 dark:bg-[var(--dark-surface-3)] border-[1px] border-slate-900 dark:border-[var(--dark-border)] overflow-hidden shadow-[1px_1px_0_rgba(15,23,42,0.8)]">
             <div
