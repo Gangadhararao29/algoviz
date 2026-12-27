@@ -262,7 +262,7 @@ function handleMessage(message: WebviewMessage) {
       output.appendLine(`[view error] ${message.message}`);
       return;
     case 'reportIssue':
-      void vscode.env.openExternal(vscode.Uri.parse('https://github.com/somyacodes07/AlgoViz-copy/issues/new'));
+      void vscode.env.openExternal(vscode.Uri.parse('https://github.com/somyacodes07/algoviz/issues/new/choose'));
       return;
     case 'openSettings':
       void vscode.commands.executeCommand('algoviz.openSettings');
