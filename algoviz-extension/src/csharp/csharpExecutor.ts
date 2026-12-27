@@ -13,7 +13,6 @@ export interface CSharpExecutionResult {
 }
 
 let cachedTfm: string | null = null;
-let runQueue: Promise<unknown> = Promise.resolve();
 
 function detectTargetFramework(): Promise<string> {
   if (cachedTfm) return Promise.resolve(cachedTfm);
@@ -33,21 +32,42 @@ function detectTargetFramework(): Promise<string> {
 function runCommand(
   cmd: string,
   args: string[],
-  options: { cwd: string; stdin?: string; timeoutMs: number },
-): Promise<{ stdout: string; stderr: string; exitCode: number | null; timedOut: boolean; spawnError?: Error }> {
+  options: { cwd: string; stdin?: string; timeoutMs: number; signal?: AbortSignal },
+): Promise<{
+  stdout: string;
+  stderr: string;
+  exitCode: number | null;
+  timedOut: boolean;
+  cancelled: boolean;
+  spawnError?: Error;
+}> {
+  if (options.signal?.aborted) {
+    return Promise.resolve({ stdout: '', stderr: '', exitCode: null, timedOut: false, cancelled: true });
+  }
   return new Promise((resolve) => {
     let stdout = '';
     let stderr = '';
     let timedOut = false;
+    let cancelled = false;
     const child = spawn(cmd, args, {
       cwd: options.cwd,
       stdio: ['pipe', 'pipe', 'pipe'],
       env: { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_NOLOGO: '1' },
     });
+    const onAbort = () => {
+      cancelled = true;
+      child.kill();
+    };
+    options.signal?.addEventListener('abort', onAbort, { once: true });
     const timer = setTimeout(() => {
       timedOut = true;
       child.kill();
     }, options.timeoutMs);
+
+    const cleanup = () => {
+      clearTimeout(timer);
+      options.signal?.removeEventListener('abort', onAbort);
+    };
 
     child.stdout.on('data', (chunk) => {
       stdout += chunk.toString('utf8');
@@ -56,12 +76,12 @@ function runCommand(
       stderr += chunk.toString('utf8');
     });
     child.on('error', (err) => {
-      clearTimeout(timer);
-      resolve({ stdout, stderr, exitCode: 1, timedOut: false, spawnError: err });
+      cleanup();
+      resolve({ stdout, stderr, exitCode: 1, timedOut: false, cancelled, spawnError: err });
     });
     child.on('close', (code) => {
-      clearTimeout(timer);
-      resolve({ stdout, stderr, exitCode: code, timedOut });
+      cleanup();
+      resolve({ stdout, stderr, exitCode: code, timedOut, cancelled });
     });
 
     if (options.stdin) {
@@ -106,19 +126,17 @@ export function parseCSharpTrace(output: string): Timeline {
   return timeline;
 }
 
-export function executeCSharp(
-  source: string,
-  options?: { stdin?: string; maxSteps?: number; timeoutMs?: number; fileName?: string },
-): Promise<CSharpExecutionResult> {
-  // Serialize runs so they can share a restored temp project (avoids slow NuGet restore on every step).
-  const next = runQueue.then(() => executeCSharpInternal(source, options));
-  runQueue = next.catch(() => {});
-  return next;
+function removeTempDir(dir: string): void {
+  try {
+    fs.rmSync(dir, { recursive: true, force: true });
+  } catch {
+    // Best-effort cleanup; never mask the execution result or fail another run.
+  }
 }
 
-async function executeCSharpInternal(
+export async function executeCSharp(
   source: string,
-  options?: { stdin?: string; maxSteps?: number; timeoutMs?: number; fileName?: string },
+  options?: { stdin?: string; maxSteps?: number; timeoutMs?: number; fileName?: string; signal?: AbortSignal },
 ): Promise<CSharpExecutionResult> {
   const kind = detectCSharpFileKind(source);
   if (kind === 'aspnet-api') {
@@ -137,16 +155,25 @@ async function executeCSharpInternal(
         'No Main method or top-level statements found. Add a `static void Main()` (or top-level code calling the method you want to trace) to visualize this C# file.',
     };
   }
-  const tfm = await detectTargetFramework();
-  const dir = path.join(os.tmpdir(), `algoviz-cs-runner-${tfm}`);
-  fs.mkdirSync(dir, { recursive: true });
-  const fileName = options?.fileName ? path.basename(options.fileName) : 'Program.cs';
-  const csprojPath = path.join(dir, 'AlgoVizRun.csproj');
-  const sourcePath = path.join(dir, 'Program.cs');
-  const assetsPath = path.join(dir, 'obj', 'project.assets.json');
-  const dllPath = path.join(dir, 'bin', 'Debug', tfm, 'AlgoVizRun.dll');
+  if (options?.signal?.aborted) {
+    return {
+      timeline: [],
+      analysis: null,
+      error: 'C# execution cancelled.',
+    };
+  }
 
-  const csproj = `<Project Sdk="Microsoft.NET.Sdk">
+  const tfm = await detectTargetFramework();
+  // Create a unique temp project directory per execution so concurrent runs
+  // (including across multiple VS Code windows) never overwrite each other.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'algoviz-cs-'));
+  try {
+    const fileName = options?.fileName ? path.basename(options.fileName) : 'Program.cs';
+    const csprojPath = path.join(dir, 'AlgoVizRun.csproj');
+    const sourcePath = path.join(dir, 'Program.cs');
+    const dllPath = path.join(dir, 'bin', 'Debug', tfm, 'AlgoVizRun.dll');
+
+    const csproj = `<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>${tfm}</TargetFramework>
@@ -157,89 +184,106 @@ async function executeCSharpInternal(
 </Project>
 `;
 
-  if (!fs.existsSync(csprojPath) || fs.readFileSync(csprojPath, 'utf8') !== csproj) {
     fs.writeFileSync(csprojPath, csproj, 'utf8');
-  }
-  fs.writeFileSync(sourcePath, instrumentCSharp(source, options?.maxSteps ?? 2000, fileName), 'utf8');
+    fs.writeFileSync(sourcePath, instrumentCSharp(source, options?.maxSteps ?? 2000, fileName), 'utf8');
 
-  const needsRestore = !fs.existsSync(assetsPath);
-  const buildArgs = ['build', csprojPath, '--nologo', '-v', 'quiet'];
-  if (!needsRestore) buildArgs.push('--no-restore');
+    const build = await runCommand(
+      'dotnet',
+      ['build', csprojPath, '--nologo', '-v', 'quiet'],
+      {
+        cwd: dir,
+        timeoutMs: 60000,
+        signal: options?.signal,
+      },
+    );
+    if (build.cancelled) {
+      return {
+        timeline: [],
+        analysis: null,
+        error: 'C# compilation cancelled.',
+      };
+    }
+    if (build.spawnError) {
+      return {
+        timeline: [],
+        analysis: null,
+        error: 'Could not start `dotnet`. Install the .NET SDK to visualize C# files.',
+      };
+    }
+    if (build.timedOut) {
+      return {
+        timeline: [],
+        analysis: null,
+        error: 'C# compilation timed out.',
+      };
+    }
+    if (build.exitCode !== 0) {
+      return {
+        timeline: [],
+        analysis: null,
+        error: (build.stderr || build.stdout).trim() || `C# build failed with code ${build.exitCode}.`,
+      };
+    }
 
-  const build = await runCommand('dotnet', buildArgs, {
-    cwd: dir,
-    timeoutMs: needsRestore ? 60000 : 30000,
-  });
-  if (build.spawnError) {
-    return {
-      timeline: [],
-      analysis: null,
-      error: 'Could not start `dotnet`. Install the .NET SDK to visualize C# files.',
-    };
-  }
-  if (build.timedOut) {
-    return {
-      timeline: [],
-      analysis: null,
-      error: 'C# compilation timed out.',
-    };
-  }
-  if (build.exitCode !== 0) {
-    return {
-      timeline: [],
-      analysis: null,
-      error: (build.stderr || build.stdout).trim() || `C# build failed with code ${build.exitCode}.`,
-    };
-  }
+    const runTimeoutMs = options?.timeoutMs ?? 10000;
+    const run = await runCommand('dotnet', [dllPath], {
+      cwd: dir,
+      stdin: options?.stdin,
+      timeoutMs: runTimeoutMs,
+      signal: options?.signal,
+    });
+    if (run.cancelled) {
+      return {
+        timeline: [],
+        analysis: null,
+        error: 'C# execution cancelled.',
+      };
+    }
+    if (run.spawnError) {
+      return {
+        timeline: [],
+        analysis: null,
+        error: 'Could not start `dotnet`. Install the .NET SDK to visualize C# files.',
+      };
+    }
+    if (run.timedOut) {
+      return {
+        timeline: [],
+        analysis: null,
+        error: `C# execution timed out after ${runTimeoutMs / 1000}s.`,
+      };
+    }
 
-  const runTimeoutMs = options?.timeoutMs ?? 10000;
-  const run = await runCommand('dotnet', [dllPath], {
-    cwd: dir,
-    stdin: options?.stdin,
-    timeoutMs: runTimeoutMs,
-  });
-  if (run.spawnError) {
-    return {
-      timeline: [],
-      analysis: null,
-      error: 'Could not start `dotnet`. Install the .NET SDK to visualize C# files.',
-    };
-  }
-  if (run.timedOut) {
-    return {
-      timeline: [],
-      analysis: null,
-      error: `C# execution timed out after ${runTimeoutMs / 1000}s.`,
-    };
-  }
-
-  const timeline = parseCSharpTrace(run.stdout);
-  if (run.exitCode !== 0 && timeline.length === 0) {
-    return {
-      timeline: [],
-      analysis: null,
-      error: run.stderr.trim() || run.stdout.trim() || `C# exited with code ${run.exitCode}.`,
-    };
-  }
-  if (run.exitCode !== 0) {
+    const timeline = parseCSharpTrace(run.stdout);
+    if (run.exitCode !== 0 && timeline.length === 0) {
+      return {
+        timeline: [],
+        analysis: null,
+        error: run.stderr.trim() || run.stdout.trim() || `C# exited with code ${run.exitCode}.`,
+      };
+    }
+    if (run.exitCode !== 0) {
+      return {
+        timeline,
+        analysis: analyzeComplexity(source, timeline),
+        error: run.stderr.trim() || `C# exited with code ${run.exitCode}.`,
+      };
+    }
+    if (timeline.length === 0) {
+      return {
+        timeline: [],
+        analysis: null,
+        error: 'No C# steps recorded. Include a class with a static Main method.',
+      };
+    }
+    if (run.stderr.trim()) {
+      timeline[timeline.length - 1].consoleOutput.push({ type: 'error', message: run.stderr.trim() });
+    }
     return {
       timeline,
       analysis: analyzeComplexity(source, timeline),
-      error: run.stderr.trim() || `C# exited with code ${run.exitCode}.`,
     };
+  } finally {
+    removeTempDir(dir);
   }
-  if (timeline.length === 0) {
-    return {
-      timeline: [],
-      analysis: null,
-      error: 'No C# steps recorded. Include a class with a static Main method.',
-    };
-  }
-  if (run.stderr.trim()) {
-    timeline[timeline.length - 1].consoleOutput.push({ type: 'error', message: run.stderr.trim() });
-  }
-  return {
-    timeline,
-    analysis: analyzeComplexity(source, timeline),
-  };
 }

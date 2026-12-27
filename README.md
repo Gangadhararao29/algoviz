@@ -128,10 +128,21 @@ npm run build      # Production build to dist/
 Language tracer checks (run in CI):
 
 ```bash
+npm run test:csharp                      # Requires .NET SDK (dotnet)
 npx tsx scripts/check-python-tracer.mts  # Pyodide runtime
 npx tsx scripts/check-java-tracer.mts    # Requires JDK 21 (javac/java)
 npx tsx scripts/check-cpp-tracer.mts     # Requires clang++ (or set $CXX)
 ```
+
+### Language support
+
+| Language | Browser | VS Code Extension | Execution Method |
+|---|---|---|---|
+| **JavaScript** | Supported | Supported (incl. TS/JSX) | Local Web Worker (Acorn instrumentation) |
+| **C++** | Supported | Supported (incl. C) | Local Wasm Clang or remote GCC (Godbolt) |
+| **Java** | Supported | — | Remote OpenJDK 21 on Godbolt (Lezer instrumentation) |
+| **Python** | Supported | — | Local Pyodide Web Worker |
+| **C#** | — | Supported | Local .NET SDK (not a security sandbox) |
 
 ### Project structure
 

@@ -1,14 +1,14 @@
 # AlgoViz — see your code run
 
-Step through your C++ or JavaScript one line at a time, right in VS Code. The line that runs lights up in your editor, and a side panel draws your arrays, queues, stacks, linked lists, trees and graphs as they change.
+Step through your C++, JavaScript or C# code one line at a time, right in VS Code. The line that runs lights up in your editor, and a side panel draws your arrays, queues, stacks, linked lists, trees and graphs as they change.
 
 ![AlgoViz stepping through bubble sort](https://raw.githubusercontent.com/somyacodes07/algoviz/main/algoviz-extension/media/demo.gif)
 
-It's made for students learning data structures, and for teachers showing an algorithm to a class. There's nothing to set up: no compiler to install, no debugger config, and it works offline.
+It's made for students learning data structures, and for teachers showing an algorithm to a class. C++ and JavaScript work out of the box offline; C# runs offline using your installed .NET SDK.
 
 ## Start in 10 seconds
 
-1. Open a `.cpp`, `.c`, `.js` or `.ts` file.
+1. Open a `.cpp`, `.c`, `.cs`, `.js` or `.ts` file.
 2. Press **⌘⌥V** on macOS or **Ctrl+Alt+V** on Windows/Linux. You can also click the AlgoViz icon in the Activity Bar.
 3. Press **▶** to play, or step with **⌘⌥→ / ⌘⌥←** (Ctrl+Alt on Windows/Linux).
 
@@ -49,6 +49,7 @@ Drag the AlgoViz view into the **secondary side bar** or the bottom panel and ma
 
 - **C++** is compiled on your computer by a WebAssembly build of Clang that ships with the extension. Nothing is sent anywhere, and it works offline. The first run takes a couple of seconds while the compiler loads; later runs are almost instant. If you prefer GCC, set `algoviz.cppCompiler` to `api`, which sends your code to Compiler Explorer.
 - **JavaScript and TypeScript** (traced as JavaScript) run in a sandboxed worker inside the view.
+- **C#** is instrumented and compiled locally with your installed .NET SDK in an isolated temporary directory per run. Timeouts and step limits bound execution duration and trace size, **not** OS access — local C# execution is **not** a security sandbox and runs with your user account's permissions (filesystem, processes, network, and environment variables). Only visualize C# code you trust.
 
 AlgoViz traces small, teaching-sized programs. Very long loops stop after a few thousand steps.
 
