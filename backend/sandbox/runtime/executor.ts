@@ -41,18 +41,20 @@ export const executeCode = async (
     const { executeJava } = await import('./javaExecutor');
     result = await executeJava(userCode, config);
   } else if (language === 'cpp' || language === 'c++') {
-    result = await executeCpp(userCode, config, timeoutMs);
+    result = await executeCpp(userCode, config);
   } else {
     // ── Browser Web Worker (JavaScript) ──
     result = await executeInWorker(userCode, language, config, timeoutMs);
   }
 
-  // Save to cache
-  if (executionCache.size >= MAX_CACHE_SIZE) {
-    const firstKey = executionCache.keys().next().value;
-    executionCache.delete(firstKey);
+  // Save successful results to cache so transient outages or timeouts can be retried
+  if (!result.errorType && !result.timeline.at(-1)?.isError) {
+    if (executionCache.size >= MAX_CACHE_SIZE) {
+      const firstKey = executionCache.keys().next().value;
+      if (firstKey !== undefined) executionCache.delete(firstKey);
+    }
+    executionCache.set(cacheKey, result);
   }
-  executionCache.set(cacheKey, result);
 
   return result;
 };
@@ -120,7 +122,6 @@ function prependEngineBanner(
 async function executeCpp(
   userCode: string,
   config: ExecutionConfig | undefined,
-  timeoutMs: number,
 ): Promise<ExecuteResult> {
   const useWasm = config?.cppCompiler === 'wasm';
   if (useWasm) {
@@ -130,7 +131,7 @@ async function executeCpp(
 
       if (result.engineError) {
         logDevToolsEngineBanner(false, result.engineError);
-        const fallbackRes = await executeWithWandbox(userCode, config, timeoutMs);
+        const fallbackRes = await executeWithWandbox(userCode, config);
         fallbackRes.timeline = prependEngineBanner(fallbackRes.timeline, {
           type: 'warn',
           message: `⚠️ WebAssembly Clang engine unavailable (${result.engineError}). Executed via Remote Compiler API (GCC).`,
@@ -169,7 +170,7 @@ async function executeCpp(
       };
     } catch (e: any) {
       logDevToolsEngineBanner(false, e.message);
-      const fallbackRes = await executeWithWandbox(userCode, config, timeoutMs);
+      const fallbackRes = await executeWithWandbox(userCode, config);
       fallbackRes.timeline = prependEngineBanner(fallbackRes.timeline, {
         type: 'warn',
         message: `⚠️ WebAssembly Clang error (${e.message}). Executed via Remote Compiler API (GCC).`,
@@ -180,7 +181,7 @@ async function executeCpp(
 
   // API mode chosen explicitly
   logDevToolsEngineBanner(false);
-  const apiRes = await executeWithWandbox(userCode, config, timeoutMs);
+  const apiRes = await executeWithWandbox(userCode, config);
   apiRes.timeline = prependEngineBanner(apiRes.timeline, {
     type: 'info',
     message: '🌐 Executed via Remote Compiler API (GCC Engine)',
@@ -195,11 +196,10 @@ async function executeCpp(
 async function executeWithWandbox(
   userCode: string,
   config: ExecutionConfig | undefined,
-  timeoutMs: number,
 ): Promise<ExecuteResult> {
   try {
     const { executeWandboxCpp } = await import('./wandboxExecutor');
-    const result = await executeWandboxCpp(userCode, config);
+    const result = await executeWandboxCpp(userCode, { ...config, timeoutMs: config?.timeoutMs ?? 30000 });
 
     // ── Network / API error → return error to user ──
     if (result.networkError) {

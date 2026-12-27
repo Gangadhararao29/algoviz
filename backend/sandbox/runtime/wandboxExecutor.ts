@@ -29,7 +29,10 @@ export async function executeWandboxCpp(
     };
   }
 
-  // ── 2. Call Godbolt API ──
+  // ── 2. Call Godbolt API with timeout guard ──
+  const controller = new AbortController();
+  const timeoutMs = config?.timeoutMs ?? 30000;
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   let response: Response;
   try {
     response = await fetch(GODBOLT_API_URL, {
@@ -38,6 +41,7 @@ export async function executeWandboxCpp(
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
+      signal: controller.signal,
       body: JSON.stringify({
         source: instrumentedCode,
         options: {
@@ -53,12 +57,22 @@ export async function executeWandboxCpp(
       }),
     });
   } catch (fetchError: any) {
+    if (controller.signal.aborted) {
+      return {
+        timeline: [],
+        stdout: '',
+        stderr: '',
+        networkError: `Remote API timed out after ${timeoutMs / 1000}s`,
+      };
+    }
     return {
       timeline: [],
       stdout: '',
       stderr: '',
       networkError: `Cannot reach Remote API: ${fetchError.message}`,
     };
+  } finally {
+    clearTimeout(timer);
   }
 
   if (!response.ok) {
