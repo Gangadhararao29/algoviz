@@ -5,6 +5,7 @@ import { processTimelineDiffEngine } from '../frontend/utils/timelineStateEngine
 import { parseCppTraceOutput } from '../backend/sandbox/runtime/parseCppTrace';
 import { analyzeComplexity } from '../backend/analysis/complexity';
 import { inputLine } from '../frontend/utils/programInput';
+import { diffExecutionSteps, extractStackAndHeap } from '../frontend/utils/stateInspection';
 import type { Timeline } from '../types';
 
 // 1. Timeline structural-sharing statistics (regression test for BUG-01)
@@ -116,6 +117,40 @@ import type { Timeline } from '../types';
   assert.equal(inputLine('int main() {\n  int n;\n  cin >> n;\n}', 'c++'), 3);
   assert.equal(inputLine('// System.in\nclass Main {}', 'java'), 0);
   assert.equal(inputLine('class Main { Scanner sc = new Scanner(System.in); }', 'java'), 1);
+}
+
+// 6. Stack & Heap extraction (shared __addr identity)
+{
+  const sharedNode = { __addr: 101, val: 42 };
+  const snap = extractStackAndHeap({
+    line: 5,
+    callStack: ['Main', 'Helper'],
+    variables: { count: 3, a: sharedNode, b: { __addr: 101, val: 42 }, arr: [1, 2] },
+    consoleOutput: [],
+  });
+  assert.equal(snap.depth, 2);
+  assert.equal(snap.bindings.find((b) => b.name === 'count')?.kind, 'value');
+  assert.equal(snap.bindings.find((b) => b.name === 'a')?.heapId, '@101');
+  assert.equal(snap.bindings.find((b) => b.name === 'b')?.heapId, '@101');
+  assert.equal(snap.sharedCount, 1);
+  assert.equal(snap.heap.find((h) => h.id === '@101')?.referencedBy.length, 2);
+}
+
+// 7. Before/After state comparison
+{
+  const diff = diffExecutionSteps(
+    { line: 2, callStack: ['main'], variables: { arr: [1, 2, 3], removed: 1, ptr: { __addr: 1, v: 5 } }, consoleOutput: [] },
+    { line: 4, callStack: ['main'], variables: { arr: [1, 9, 3], added: 'hi', ptr: { __addr: 2, v: 5 } }, consoleOutput: [] },
+  );
+  assert.equal(diff.fromLine, 2);
+  assert.equal(diff.toLine, 4);
+  assert.equal(diff.addedCount, 1);
+  assert.equal(diff.removedCount, 1);
+  assert.equal(diff.modifiedCount, 2);
+  assert.deepEqual(diff.entries.find((e) => e.name === 'arr')?.details, [
+    { key: '[1]', status: 'modified', before: '2', after: '9' },
+  ]);
+  assert.equal(diff.entries.find((e) => e.name === 'ptr')?.refChanged, true);
 }
 
 console.log('Passed all core utility checks.');

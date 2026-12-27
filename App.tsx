@@ -26,6 +26,7 @@ const TemplatePalette = lazy(() => import("./frontend/components/TemplatePalette
 const DocsPage = lazy(() => import("./frontend/components/DocsPage"));
 const WorkspaceHeader = lazy(() => import("./frontend/components/layout/WorkspaceHeader"));
 const WorkspaceEditor = lazy(() => import("./frontend/components/layout/WorkspaceEditor"));
+import type { WorkspacePanel } from "./frontend/components/layout/WorkspaceVisualizer";
 const WorkspaceVisualizer = lazy(() => import("./frontend/components/layout/WorkspaceVisualizer"));
 const SnapshotsDrawer = lazy(() => import("./frontend/components/SnapshotsDrawer"));
 const SettingsModal = lazy(() => import("./frontend/components/SettingsModal").then((module) => ({ default: module.SettingsModal })));
@@ -180,7 +181,7 @@ const App: React.FC = () => {
   const [inputOpen, setInputOpen] = useState(false);
   const [code, setCode] = useState<string>(initialAppState.code);
   const readLine = React.useMemo(() => inputLine(code, language), [code, language]);
-  const [activeTab, setActiveTab] = useState<"variables" | "stack" | "performance" | "diagrams" | "calls">("diagrams");
+  const [activeTab, setActiveTab] = useState<WorkspacePanel>("diagrams");
   const [mobileWorkspaceView, setMobileWorkspaceView] = useState<"code" | "workspace">("code");
   const [linkCopied, setLinkCopied] = useState(false);
   const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
