@@ -1,5 +1,6 @@
 import { Timeline, ExecutionConfig } from '../../../types';
 import { CppInstrumenter } from '../transpiler/cppInstrumenter';
+import { parseCppTraceOutput } from './parseCppTrace';
 
 const GODBOLT_API_URL = 'https://godbolt.org/api/compiler/g132/compile';
 
@@ -119,7 +120,7 @@ export async function executeWandboxCpp(
   const rawOutput = rawOutputLines.join('\n');
   const rawStderrLines = (result.stderr || []).map((e: any) => stripAnsi(e.text));
   
-  const timeline = parseTraceOutput(rawOutput);
+  const timeline = parseCppTraceOutput(rawOutput, 'RemoteExecutor');
 
   // Extract user-visible output (everything that's NOT a __TRACE__ block)
   const userOutput = rawOutput.replace(/__TRACE__\{.*?\}__TRACE__\n?/g, '').trim();
@@ -131,60 +132,4 @@ export async function executeWandboxCpp(
     stdout: userOutput,
     stderr: rawStderrLines.join('\n'),
   };
-}
-
-function parseTraceOutput(stdout: string): Timeline {
-  const timeline: Timeline = [];
-  let currentLogs: { type: 'log' | 'error'; message: string }[] = [];
-
-  const traceRegex = /__TRACE__(\{.*?\})__TRACE__/g;
-  let lastIndex = 0;
-  let match;
-
-  while ((match = traceRegex.exec(stdout)) !== null) {
-    // Everything between lastIndex and match.index is normal stdout printed before this trace
-    const normalText = stdout.slice(lastIndex, match.index);
-    if (normalText) {
-      const normalLines = normalText.split('\n');
-      for (const line of normalLines) {
-        if (line.trim()) {
-          currentLogs.push({ type: 'log', message: line });
-        }
-      }
-    }
-
-    // Parse the trace data
-    try {
-      const traceData = JSON.parse(match[1]);
-      timeline.push({
-        line: traceData.line,
-        variables: traceData.variables || {},
-        callStack: Array.isArray(traceData.callStack) ? traceData.callStack : ['main'],
-        consoleOutput: [...currentLogs],
-        events: Array.isArray(traceData.events) ? traceData.events : [],
-      });
-      currentLogs = [];
-    } catch (e) {
-      console.warn('[RemoteExecutor] Skipped malformed trace block:', match[1]);
-    }
-
-    lastIndex = traceRegex.lastIndex;
-  }
-
-  // Handle any trailing normal output after the last trace
-  const trailingText = stdout.slice(lastIndex);
-  if (trailingText) {
-    const trailingLines = trailingText.split('\n');
-    for (const line of trailingLines) {
-      if (line.trim()) {
-        currentLogs.push({ type: 'log', message: line });
-      }
-    }
-  }
-
-  if (currentLogs.length > 0 && timeline.length > 0) {
-    timeline[timeline.length - 1].consoleOutput.push(...currentLogs);
-  }
-
-  return timeline;
 }
