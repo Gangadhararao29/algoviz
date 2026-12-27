@@ -193,7 +193,8 @@ function findMethods(masked: string): MethodMatch[] {
 }
 
 function extractInitializedLocals(statement: string): string[] {
-  const trimmed = statement.trim();
+  // Strip any leading preprocessor directives (e.g. `#line 1 "Program.cs"`) before matching declarations.
+  const trimmed = statement.replace(/^(?:\s*#[^\r\n]*\r?\n)+/, '').trim();
   if (!trimmed || /^(return|throw|break|continue|await|yield|Console\.|__AlgoViz)/.test(trimmed)) {
     return [];
   }
@@ -293,18 +294,71 @@ function instrumentBlock(
   }
 }
 
-export function instrumentCSharp(source: string, maxSteps = 2000, fileName = 'Program.cs'): string {
+export type CSharpFileKind = 'main' | 'top-level' | 'aspnet-api' | 'library';
+
+/**
+ * Classify a C# file before instrumentation so enterprise ASP.NET Core controllers
+ * and class-library files get a clear explanation instead of a cryptic CS5001 error.
+ */
+export function detectCSharpFileKind(source: string): CSharpFileKind {
   const masked = maskNonCode(source);
+  if (/\b(?:static\s+)?(?:async\s+)?(?:void|int|Task(?:<int>)?)\s+Main\s*\(/.test(masked)) {
+    return 'main';
+  }
+  if (
+    /\busing\s+Microsoft\.AspNetCore\b/.test(source) ||
+    /\[\s*ApiController\s*\]/.test(masked) ||
+    /:\s*(?:ControllerBase|Controller|PageModel|Hub|BackgroundService)\b/.test(masked) ||
+    /\b(?:IActionResult|ActionResult<|WebApplication\.CreateBuilder|DbContext)\b/.test(masked)
+  ) {
+    return 'aspnet-api';
+  }
+  // Look for top-level executable statements outside class/struct/record/interface/enum/namespace blocks.
+  const stripped = masked
+    .replace(/\b(?:global\s+)?using\s+[^;]+;/g, ' ')
+    .replace(/\bnamespace\s+[\w.]+\s*;/g, ' ')
+    .trim();
+  if (!stripped) return 'library';
+  if (/^(?:public|internal|private|protected|abstract|sealed|static|partial|\[[\s\S]*?\])*\s*(?:class|struct|record|interface|enum|namespace)\b/.test(stripped)) {
+    return 'library';
+  }
+  return 'top-level';
+}
+
+export function instrumentCSharp(source: string, maxSteps = 2000, fileName = 'Program.cs'): string {
+  const kind = detectCSharpFileKind(source);
+  let workingSource = source;
+
+  // Wrap top-level statements inside a synthetic Main method so they can be traced with line info.
+  if (kind === 'top-level') {
+    const lines = source.split(/\r?\n/);
+    const usings: string[] = [];
+    const body: string[] = [];
+    let inHeader = true;
+    for (const line of lines) {
+      if (inHeader && (/^\s*(?:global\s+)?using\s+[^;]+;\s*$/.test(line) || /^\s*$/.test(line) || /^\s*\/\//.test(line))) {
+        usings.push(line);
+      } else {
+        inHeader = false;
+        body.push(line);
+      }
+    }
+    const header = usings.length ? usings.join('\n') + '\n' : '';
+    const lineOffset = usings.length + 1;
+    workingSource = `${header}internal static class __AlgoVizEntry { static void Main(string[] args) {\n#line ${lineOffset} "${fileName}"\n${body.join('\n')}\n} }`;
+  }
+
+  const masked = maskNonCode(workingSource);
   const methods = findMethods(masked);
   const edits: Edit[] = [];
 
   for (const method of methods) {
-    instrumentBlock(source, masked, method.bodyStart, method.bodyEnd, method.params, edits, true);
+    instrumentBlock(workingSource, masked, method.bodyStart, method.bodyEnd, method.params, edits, true);
   }
 
   // Apply edits from end to start so earlier offsets remain valid.
   edits.sort((a, b) => b.index - a.index);
-  let instrumented = source;
+  let instrumented = workingSource;
   for (const edit of edits) {
     instrumented = instrumented.slice(0, edit.index) + edit.text + instrumented.slice(edit.index);
   }

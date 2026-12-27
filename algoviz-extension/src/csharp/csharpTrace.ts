@@ -95,6 +95,10 @@ internal static class __AlgoViz
             }
 
             var fields = new global::System.Collections.Generic.List<string>();
+            if (!t.IsValueType)
+            {
+                fields.Add("\\"__addr\\":" + global::System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(v));
+            }
             var flags = global::System.Reflection.BindingFlags.Instance |
                         global::System.Reflection.BindingFlags.Public |
                         global::System.Reflection.BindingFlags.NonPublic |

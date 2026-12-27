@@ -335,3 +335,73 @@ export function StackView({ name, values, prev }: { name: string; values: unknow
     </div>
   );
 }
+
+// ── Queue ─────────────────────────────────────────────────────────────────
+
+export function QueueView({ name, values, prev, priority }: { name: string; values: unknown[]; prev?: unknown; priority?: boolean }) {
+  const before = Array.isArray(prev) ? prev : [];
+  const enqueued = values.length > before.length;
+  const shown = values.slice(0, 12);
+  return (
+    <div className="vz-block">
+      <Header
+        name={name}
+        kind={priority ? 'priority queue' : 'queue'}
+        note={values.length ? `${values.length} item${values.length === 1 ? '' : 's'}` : 'empty'}
+      />
+      <div className="lk-queue">
+        {shown.map((v, i) => (
+          <div key={i} className={`lk-queue-item ${i === shown.length - 1 && enqueued ? 'is-new' : ''}`}>
+            <span>{typeof v === 'object' && v !== null ? JSON.stringify(v) : displayValue(v)}</span>
+            {i === 0 && <span className="lk-top">front</span>}
+            {i === shown.length - 1 && shown.length > 1 && <span className="lk-top">back</span>}
+          </div>
+        ))}
+        {values.length > 12 && <div className="lk-more">+{values.length - 12} more</div>}
+        {values.length === 0 && <div className="lk-more">empty</div>}
+      </div>
+    </div>
+  );
+}
+
+// ── Record table (List<Edge>, DTO[], struct arrays) ───────────────────────
+
+export function TableView({ name, rows, prev }: { name: string; rows: Record<string, unknown>[]; prev?: unknown }) {
+  const columns = Object.keys(rows[0] || {}).filter((k) => !k.startsWith('__'));
+  const prevRows = Array.isArray(prev) ? (prev as Record<string, unknown>[]) : [];
+  const shown = rows.slice(0, 40);
+  return (
+    <div className="vz-block">
+      <Header name={name} kind="table" note={`${rows.length} row${rows.length === 1 ? '' : 's'}`} />
+      <div className="vz-scroll">
+        <table className="lk-map lk-table">
+          <thead>
+            <tr>
+              <th className="lk-key">#</th>
+              {columns.map((col) => (
+                <th key={col} className="lk-key">{col}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((row, i) => (
+              <tr key={i}>
+                <td className="lk-key">{i}</td>
+                {columns.map((col) => {
+                  const changed = prevRows[i] && !valuesEqual(prevRows[i][col], row[col]);
+                  const val = row[col];
+                  return (
+                    <td key={col} className={`lk-val ${changed ? 'is-changed' : ''}`}>
+                      {typeof val === 'object' && val !== null ? JSON.stringify(val) : displayValue(val)}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rows.length > 40 && <div className="vz-empty">and {rows.length - 40} more rows</div>}
+    </div>
+  );
+}

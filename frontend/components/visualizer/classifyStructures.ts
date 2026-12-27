@@ -42,27 +42,38 @@ export function readCodeHints(code = ''): CodeHints {
   const indexed = new Set<string>();
   const declared = new Map<string, 'stack' | 'queue' | 'priority' | 'map'>();
 
-  for (const match of code.matchAll(new RegExp(`${IDENT}\\s*\\.\\s*(push_back|push_front|pop_back|pop_front|push|pop|shift|unshift|top|front|emplace)\\s*\\(`, 'g'))) {
+  for (const match of code.matchAll(new RegExp(`${IDENT}\\s*\\.\\s*(push_back|push_front|pop_back|pop_front|push|pop|shift|unshift|top|front|emplace|Push|Pop|Enqueue|Dequeue|Peek)\\s*\\(`, 'g'))) {
     const [, name, method] = match;
-    if (method === 'pop' || method === 'pop_back' || method === 'top') popped.add(name);
-    if (method === 'shift' || method === 'pop_front' || method === 'front') shifted.add(name);
-    if (method.startsWith('push') || method === 'unshift' || method === 'emplace') pushed.add(name);
+    if (method === 'pop' || method === 'pop_back' || method === 'top' || method === 'Pop' || method === 'Peek') popped.add(name);
+    if (method === 'shift' || method === 'pop_front' || method === 'front' || method === 'Dequeue') shifted.add(name);
+    if (method.startsWith('push') || method === 'unshift' || method === 'emplace' || method === 'Push' || method === 'Enqueue') pushed.add(name);
   }
   for (const match of code.matchAll(new RegExp(`${IDENT}\\s*(?:\\[|\\.charAt\\(|\\.at\\(|\\.substring\\(|\\.slice\\()`, 'g'))) {
     indexed.add(match[1]);
   }
-  // C++ declarations name the container outright.
-  // Template arguments can nest (priority_queue<pair<int,int>, vector<...>, greater<...>>), so match brackets by hand.
-  for (const match of code.matchAll(/\b(?:std::)?(stack|queue|deque|priority_queue|unordered_map|map)\s*</g)) {
+  // C++ and C# declarations name the container outright.
+  // Template/generic arguments can nest (priority_queue<pair<int,int>, ...> or Dictionary<string, List<int>>), so match brackets by hand.
+  for (const match of code.matchAll(/\b(?:std::)?(stack|queue|deque|priority_queue|unordered_map|map|Stack|Queue|PriorityQueue|Dictionary|SortedDictionary|ConcurrentDictionary)\s*</g)) {
     let depth = 0;
     let i = (match.index ?? 0) + match[0].length - 1;
     for (; i < code.length; i++) {
       if (code[i] === '<') depth++;
       else if (code[i] === '>' && --depth === 0) break;
     }
-    const name = code.slice(i + 1).match(/^\s*&?\s*([A-Za-z_]\w*)/)?.[1];
-    const type = match[1];
-    if (name) declared.set(name, type === 'stack' ? 'stack' : type === 'priority_queue' ? 'priority' : type.endsWith('map') ? 'map' : 'queue');
+    const name = code.slice(i + 1).match(/^\s*(?:\?|&)?\s*([A-Za-z_]\w*)/)?.[1];
+    const type = match[1].toLowerCase();
+    if (name && name !== 'new') {
+      declared.set(
+        name,
+        type === 'stack'
+          ? 'stack'
+          : type === 'priority_queue' || type === 'priorityqueue'
+            ? 'priority'
+            : type.endsWith('map') || type.endsWith('dictionary')
+              ? 'map'
+              : 'queue',
+      );
+    }
   }
 
   return {

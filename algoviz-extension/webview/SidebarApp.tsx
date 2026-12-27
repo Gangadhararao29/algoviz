@@ -117,6 +117,21 @@ export default function SidebarApp() {
     }
     setAwaitingInput(false);
     vscode.postMessage({ type: 'runState', status: 'running' });
+    if (message.language === 'javascript') {
+      const isFrameworkFile =
+        /\bfrom\s+['"](?:react|react-dom|next\/|vue|@angular\/|svelte)/.test(message.code) ||
+        /^\s*(?:import\s+|export\s+default\s+|@Component\s*\()/m.test(message.code);
+      if (isFrameworkFile) {
+        setHostRunning(false);
+        pendingReportRef.current = true;
+        c.loadResult(
+          [],
+          null,
+          'This file uses ES module imports or frontend framework syntax (React / Vue / Angular / Next.js) that cannot run in the standalone algorithm worker. Extract the pure helper/algorithm function you want to trace into a standalone .js file (or remove module imports and call it directly).',
+        );
+        return;
+      }
+    }
     if (message.language === 'c#') {
       setHostRunning(true);
       pendingReportRef.current = true;

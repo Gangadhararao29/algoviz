@@ -4,7 +4,7 @@ import * as path from 'path';
 import { execFile, spawn } from 'child_process';
 import type { ComplexityAnalysis, ConsoleLog, Timeline } from '../../../types';
 import { analyzeComplexity } from '../../../backend/analysis/complexity';
-import { instrumentCSharp } from './csharpInstrumenter';
+import { detectCSharpFileKind, instrumentCSharp } from './csharpInstrumenter';
 
 export interface CSharpExecutionResult {
   timeline: Timeline;
@@ -120,6 +120,23 @@ async function executeCSharpInternal(
   source: string,
   options?: { stdin?: string; maxSteps?: number; timeoutMs?: number; fileName?: string },
 ): Promise<CSharpExecutionResult> {
+  const kind = detectCSharpFileKind(source);
+  if (kind === 'aspnet-api') {
+    return {
+      timeline: [],
+      analysis: null,
+      error:
+        'This looks like an ASP.NET Core / enterprise .NET file (controller, service, DbContext, or host builder) that requires its project packages, DI container, and HTTP host to run. To visualize logic from it, copy the algorithm or method into a standalone .cs snippet with a static Main method or top-level statements.',
+    };
+  }
+  if (kind === 'library') {
+    return {
+      timeline: [],
+      analysis: null,
+      error:
+        'No Main method or top-level statements found. Add a `static void Main()` (or top-level code calling the method you want to trace) to visualize this C# file.',
+    };
+  }
   const tfm = await detectTargetFramework();
   const dir = path.join(os.tmpdir(), `algoviz-cs-runner-${tfm}`);
   fs.mkdirSync(dir, { recursive: true });
