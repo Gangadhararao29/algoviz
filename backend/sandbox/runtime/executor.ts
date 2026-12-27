@@ -199,6 +199,7 @@ async function executeWithWandbox(
 ): Promise<ExecuteResult> {
   try {
     const { executeWandboxCpp } = await import('./wandboxExecutor');
+    // Remote GCC compilation takes longer than local JS execution, so default to 30s (matching javaExecutor).
     const result = await executeWandboxCpp(userCode, { ...config, timeoutMs: config?.timeoutMs ?? 30000 });
 
     // ── Network / API error → return error to user ──

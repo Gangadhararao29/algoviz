@@ -253,7 +253,7 @@ export function processTimelineDiffEngine(rawTimeline: Timeline): OptimizedTimel
     // Apply structural sharing to variables map
     const optimizedVars = applyStructuralSharing(rawStep.variables || {}, prevStepVars);
 
-    // Track reuse statistics
+    // Count object/array bindings that kept the exact reference from the previous step.
     for (const [key, val] of Object.entries(optimizedVars)) {
       if (val !== null && typeof val === 'object') {
         totalCount++;

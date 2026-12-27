@@ -30,21 +30,23 @@ The central entry point for all code execution. Routes based on language:
 - **Java**: `javaExecutor.ts` uses `javaInstrumenter.ts` and `javaTrace.ts` to insert probes, sends source and stdin to Godbolt and parses `__AVJ__` records. The web app loads this path on demand.
 - **JavaScript**: Always uses Web Worker with Acorn instrumentation
 
+Results are kept in a small LRU-like in-memory cache (`MAX_CACHE_SIZE = 15`). Only successful runs are cached so transient network outages, compiler errors, or timeouts can be retried immediately.
+
 ### Wasm Clang Engine (`wasmClangEngine.ts`)
 
 Handles the local C++ pipeline when selected:
 
 1. Instruments C++ with `CppInstrumenter`
 2. Compiles to WebAssembly directly in the browser
-3. Executes and parses `__TRACE__` blocks from stdout
+3. Executes and parses `__TRACE__` blocks from stdout via the shared `parseCppTraceOutput` helper (`parseCppTrace.ts`)
 
 ### Godbolt Executor (`wandboxExecutor.ts`)
 
 Handles the C++ → Godbolt API pipeline:
 
 1. Instruments C++ with `CppInstrumenter`
-2. POSTs to `https://godbolt.org/api/compiler/g132/compile`
-3. Parses `__TRACE__` blocks from stdout
+2. POSTs to `https://godbolt.org/api/compiler/g132/compile` with an `AbortController` timeout (default 30s, matching `javaExecutor.ts`)
+3. Parses `__TRACE__` blocks from stdout via the shared `parseCppTraceOutput` helper (`parseCppTrace.ts`)
 4. Returns categorized errors (network vs. compiler)
 
 ### C++ Instrumenter (`cppInstrumenter.ts`)
@@ -114,9 +116,14 @@ The worker stores console output **incrementally** (delta per step). The fronten
 | `networkError` | Godbolt unreachable | Displays a connection error |
 | `compilerError` | Java, Clang or GCC compilation failed | Shows compiler diagnostics |
 
-## Build & Deployment
+### Build, Checks & Deployment
 
 - **Dev**: `npm run dev` — Vite dev server with HMR
+- **Lint**: `npm run lint` — ESLint check across the web app, backend, and scripts
+- **Type check**: `npm run typecheck` (`tsc --noEmit`) — TypeScript validation for the web app and backend (`algoviz-extension` is excluded and checked with its own `tsconfig.json`)
+- **Core unit checks**: `npm run test:core` — verifies timeline structural sharing & swap detection, C++ trace parsing, JS complexity analysis, and stdin detection
+- **Tracer checks**: `scripts/check-python-tracer.mts`, `scripts/check-java-tracer.mts`, and `scripts/check-cpp-tracer.mts`
 - **Build**: `npm run build` — Static site generation
 - **Preview**: `npm run preview` — Local production preview
-- **Type check**: `npx tsc --noEmit` — TypeScript validation without emit
+
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, `test:core`, the website build, all three language tracer checks, and the VS Code extension build on every push and pull request.
