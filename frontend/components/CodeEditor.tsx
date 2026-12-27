@@ -13,6 +13,7 @@ interface CodeEditorProps {
   themeColor?: 'saffron' | 'blue' | 'crimson' | 'emerald';
   breakpoints?: Set<number>;
   onToggleBreakpoint?: (line: number) => void;
+  onRun?: () => void;
 }
 
 const CodeEditor: React.FC<CodeEditorProps> = ({
@@ -26,11 +27,16 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
   themeColor = 'saffron',
   breakpoints,
   onToggleBreakpoint,
+  onRun,
 }) => {
   const [monaco, setMonaco] = React.useState<Monaco | null>(null);
   const editorRef = useRef<any>(null);
   const decorationsRef = useRef<string[]>([]);
   const breakpointDecorationsRef = useRef<string[]>([]);
+  const onRunRef = useRef(onRun);
+  const onToggleBreakpointRef = useRef(onToggleBreakpoint);
+  onRunRef.current = onRun;
+  onToggleBreakpointRef.current = onToggleBreakpoint;
 
   const handleEditorDidMount = (editor: any, monaco: Monaco) => {
     setMonaco(monaco);
@@ -41,16 +47,15 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
       if (e.target?.type === 2 || e.target?.type === 3 || e.target?.type === 4) {
         // Types 2, 3, 4 = gutter margin, line numbers, glyph margin
         const line = e.target.position?.lineNumber;
-        if (line && onToggleBreakpoint) {
-          onToggleBreakpoint(line);
+        if (line && onToggleBreakpointRef.current) {
+          onToggleBreakpointRef.current(line);
         }
       }
     });
     // Bind Cmd+Enter / Ctrl+Enter shortcut inside Monaco
     if (monaco) {
       editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
-        const runBtn = document.querySelector('button[title*="Run Code"]') as HTMLButtonElement;
-        if (runBtn) runBtn.click();
+        onRunRef.current?.();
       });
     }
   };
