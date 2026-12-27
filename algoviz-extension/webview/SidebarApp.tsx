@@ -24,7 +24,7 @@ type SectionId = 'input' | 'visual' | 'variables' | 'stack' | 'output' | 'comple
 
 interface RunInfo {
   code: string;
-  language: 'c++' | 'javascript';
+  language: 'c++' | 'javascript' | 'c#';
   fileName: string;
 }
 
@@ -66,9 +66,10 @@ export default function SidebarApp() {
   const [open, setOpen] = useState<Record<SectionId, boolean>>(
     () => ({ ...DEFAULT_OPEN, ...vscode.getState<PersistedState>()?.open }),
   );
-  // Program input (stdin for C++, prompt() answers for JS), remembered per file.
+  // Program input (stdin for C++/C#, prompt() answers for JS), remembered per file.
   const [inputs, setInputs] = useState<Record<string, string>>(() => vscode.getState<PersistedState>()?.inputs ?? {});
   const [awaitingInput, setAwaitingInput] = useState(false);
+  const [hostRunning, setHostRunning] = useState(false);
   const inputsRef = useRef(inputs);
   inputsRef.current = inputs;
   const skipInputRef = useRef(new Set<string>());
@@ -116,6 +117,19 @@ export default function SidebarApp() {
     }
     setAwaitingInput(false);
     vscode.postMessage({ type: 'runState', status: 'running' });
+    if (message.language === 'c#') {
+      setHostRunning(true);
+      pendingReportRef.current = true;
+      vscode.postMessage({
+        type: 'runHost',
+        code: message.code,
+        language: 'c#',
+        fileName: message.fileName,
+        stdin: text,
+      });
+      return;
+    }
+    setHostRunning(false);
     pendingReportRef.current = true;
     await c.handleRun(message.code, message.language, {
       cppCompiler: message.cppCompiler,
@@ -125,7 +139,7 @@ export default function SidebarApp() {
 
   // After a run settles, tell the host how it went (status, total steps, program output).
   useEffect(() => {
-    if (!pendingReportRef.current || isExecuting) return;
+    if (!pendingReportRef.current || isExecuting || hostRunning) return;
     pendingReportRef.current = false;
     const last = timeline[timeline.length - 1];
     const outputLines = (last?.consoleOutput || [])
@@ -146,7 +160,7 @@ export default function SidebarApp() {
     } else {
       vscode.postMessage({ type: 'runState', status: 'ready', output: outputLines, total: timeline.length });
     }
-  }, [isExecuting, executionError, timeline]);
+  }, [isExecuting, hostRunning, executionError, timeline]);
 
   // Re-runs triggered by a save land on the step the user was looking at.
   useEffect(() => {
@@ -164,6 +178,10 @@ export default function SidebarApp() {
       switch (message.type) {
         case 'run':
           void startRun(message);
+          break;
+        case 'hostResult':
+          setHostRunning(false);
+          c.loadResult(message.timeline, message.analysis, message.error);
           break;
         case 'control':
           if (s.timeline.length === 0) return;
@@ -203,6 +221,7 @@ export default function SidebarApp() {
         case 'clear':
           runIdRef.current++;
           pendingReportRef.current = false;
+          setHostRunning(false);
           c.clearExecution();
           setAwaitingInput(false);
           setRun(null);
@@ -303,7 +322,7 @@ export default function SidebarApp() {
       <div className="avz-toolbar">
         {isExecuting && <div className="avz-progress" aria-hidden="true" />}
         <div className="avz-filebar">
-          <span className={`avz-lang avz-lang-${run.language === 'c++' ? 'cpp' : 'js'}`}>{run.language === 'c++' ? 'C++' : 'JS'}</span>
+          <span className={`avz-lang avz-lang-${run.language === 'c++' ? 'cpp' : run.language === 'c#' ? 'cs' : 'js'}`}>{run.language === 'c++' ? 'C++' : run.language === 'c#' ? 'C#' : 'JS'}</span>
           <span className="avz-filename" title={run.fileName}>{run.fileName}</span>
           <span className={`avz-status avz-status-${status.tone}`}>
             <span className="avz-status-dot" />
@@ -384,7 +403,7 @@ export default function SidebarApp() {
         <div className="avz-ask">
           <div className="avz-ask-title">{run.fileName} reads input</div>
           <p>
-            Type what the program should read{run.language === 'c++' ? ' with cin' : ''}, then press <b>Run</b>. Separate
+            Type what the program should read{run.language === 'c++' ? ' with cin' : run.language === 'c#' ? ' with Console.ReadLine()' : ''}, then press <b>Run</b>. Separate
             values with spaces or new lines.
           </p>
         </div>
@@ -526,7 +545,7 @@ function EmptyState({ activeFile }: { activeFile: { fileName: string | null; lan
   return (
     <div className="avz-empty">
       <p>
-        Trace a C++ or JavaScript file one step at a time. The line that runs is highlighted in your editor, and the
+        Trace a C++, C# or JavaScript file one step at a time. The line that runs is highlighted in your editor, and the
         data structures are drawn here.
       </p>
       {canRun ? (
@@ -535,8 +554,8 @@ function EmptyState({ activeFile }: { activeFile: { fileName: string | null; lan
         </button>
       ) : (
         <p className="avz-muted">
-          {activeFile.fileName ? `${activeFile.fileName} isn't C++ or JavaScript. ` : ''}Open a <code>.cpp</code>,{' '}
-          <code>.c</code>, <code>.js</code> or <code>.ts</code> file to start.
+          {activeFile.fileName ? `${activeFile.fileName} isn't C++, C# or JavaScript. ` : ''}Open a <code>.cpp</code>,{' '}
+          <code>.c</code>, <code>.cs</code>, <code>.js</code> or <code>.ts</code> file to start.
         </p>
       )}
       <dl className="avz-keys">
@@ -564,7 +583,7 @@ function InputBox({
   onRunWithout,
 }: {
   reads: { line: number; what: string }[];
-  language: 'c++' | 'javascript';
+  language: 'c++' | 'javascript' | 'c#';
   value: string;
   awaiting: boolean;
   boxRef: React.RefObject<HTMLTextAreaElement | null>;
@@ -595,7 +614,7 @@ function InputBox({
         value={value}
         spellCheck={false}
         rows={Math.min(8, Math.max(3, value.split('\n').length + 1))}
-        placeholder={language === 'c++' ? 'e.g.\n5\n10 20 30 40 50' : 'One answer per line for each prompt()'}
+        placeholder={language === 'c++' || language === 'c#' ? 'e.g.\n5\n10 20 30 40 50' : 'One answer per line for each prompt()'}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {

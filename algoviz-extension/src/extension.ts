@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
+import { executeCSharp } from './csharp/csharpExecutor';
 
 /**
  * AlgoViz for VS Code.
@@ -12,9 +13,10 @@ import * as fs from 'fs';
 
 const VIEW_ID = 'algoviz.visualizer';
 
-const SUPPORTED_LANGUAGES: Record<string, 'c++' | 'javascript'> = {
+const SUPPORTED_LANGUAGES: Record<string, 'c++' | 'javascript' | 'c#'> = {
   cpp: 'c++',
   c: 'c++',
+  csharp: 'c#',
   javascript: 'javascript',
   typescript: 'javascript',
   javascriptreact: 'javascript',
@@ -31,6 +33,7 @@ type WebviewMessage =
   | { type: 'stop' }
   | { type: 'openSettings' }
   | { type: 'revealLine'; line: number }
+  | { type: 'runHost'; code: string; language: 'c#'; fileName: string; stdin?: string }
   | { type: 'reportIssue' }
   | { type: 'webviewError'; message: string }
   | {
@@ -46,7 +49,7 @@ type WebviewMessage =
 interface Session {
   uri: vscode.Uri;
   fileName: string;
-  language: 'c++' | 'javascript';
+  language: 'c++' | 'javascript' | 'c#';
   status: RunStatus;
   stale: boolean;
   index: number;
@@ -118,7 +121,7 @@ export function activate(context: vscode.ExtensionContext) {
       void rerun({ reveal: true });
       return;
     }
-    vscode.window.showInformationMessage('AlgoViz: open a C++ or JavaScript file to visualize it.');
+    vscode.window.showInformationMessage('AlgoViz: open a C++, C#, or JavaScript file to visualize it.');
   });
   // Kept so existing keybindings and docs that use the old command still work.
   register('algoviz.start', () => vscode.commands.executeCommand('algoviz.visualizeCurrentFile'));
@@ -270,6 +273,9 @@ function handleMessage(message: WebviewMessage) {
     case 'revealLine':
       void revealLine(message.line);
       return;
+    case 'runHost':
+      void runHostTrace(message);
+      return;
     case 'runState': {
       if (!session) return;
       session.status = message.status;
@@ -302,6 +308,23 @@ function handleMessage(message: WebviewMessage) {
       return;
     }
   }
+}
+
+async function runHostTrace(message: { code: string; language: 'c#'; fileName: string; stdin?: string }) {
+  if (!session) return;
+  const runUri = session.uri.toString();
+  const result = await executeCSharp(message.code, {
+    stdin: message.stdin,
+    fileName: message.fileName,
+  });
+  // Ignore stale results if the user switched or stopped the session mid-compile.
+  if (!session || session.uri.toString() !== runUri) return;
+  provider.post({
+    type: 'hostResult',
+    timeline: result.timeline,
+    analysis: result.analysis,
+    error: result.error,
+  });
 }
 
 /** Compile and runtime errors become squiggles in the editor and entries in the Problems panel. */

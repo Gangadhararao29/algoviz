@@ -1,0 +1,228 @@
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import { execFile, spawn } from 'child_process';
+import type { ComplexityAnalysis, ConsoleLog, Timeline } from '../../../types';
+import { analyzeComplexity } from '../../../backend/analysis/complexity';
+import { instrumentCSharp } from './csharpInstrumenter';
+
+export interface CSharpExecutionResult {
+  timeline: Timeline;
+  analysis: ComplexityAnalysis | null;
+  error?: string;
+}
+
+let cachedTfm: string | null = null;
+let runQueue: Promise<unknown> = Promise.resolve();
+
+function detectTargetFramework(): Promise<string> {
+  if (cachedTfm) return Promise.resolve(cachedTfm);
+  return new Promise((resolve) => {
+    execFile('dotnet', ['--version'], { timeout: 10000 }, (err, stdout) => {
+      if (err) {
+        resolve('net8.0');
+        return;
+      }
+      const major = stdout.trim().match(/^(\d+)\./)?.[1];
+      cachedTfm = major ? `net${major}.0` : 'net8.0';
+      resolve(cachedTfm);
+    });
+  });
+}
+
+function runCommand(
+  cmd: string,
+  args: string[],
+  options: { cwd: string; stdin?: string; timeoutMs: number },
+): Promise<{ stdout: string; stderr: string; exitCode: number | null; timedOut: boolean; spawnError?: Error }> {
+  return new Promise((resolve) => {
+    let stdout = '';
+    let stderr = '';
+    let timedOut = false;
+    const child = spawn(cmd, args, {
+      cwd: options.cwd,
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_NOLOGO: '1' },
+    });
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill();
+    }, options.timeoutMs);
+
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk.toString('utf8');
+    });
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk.toString('utf8');
+    });
+    child.on('error', (err) => {
+      clearTimeout(timer);
+      resolve({ stdout, stderr, exitCode: 1, timedOut: false, spawnError: err });
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      resolve({ stdout, stderr, exitCode: code, timedOut });
+    });
+
+    if (options.stdin) {
+      child.stdin.write(options.stdin);
+    }
+    child.stdin.end();
+  });
+}
+
+export function parseCSharpTrace(output: string): Timeline {
+  const timeline: Timeline = [];
+  let logs: ConsoleLog[] = [];
+  for (const row of output.split(/\r?\n/)) {
+    const marker = row.indexOf('__AVCS__[');
+    if (marker < 0) {
+      if (row) logs.push({ type: 'log', message: row });
+      continue;
+    }
+    if (marker > 0) logs.push({ type: 'log', message: row.slice(0, marker) });
+    try {
+      const [line, callStack, variables, entry] = JSON.parse(row.slice(marker + 8));
+      timeline.push({
+        line,
+        callStack: Array.isArray(callStack) ? callStack : ['Main'],
+        variables: variables && typeof variables === 'object' ? variables : {},
+        consoleOutput: logs,
+        events: entry
+          ? [{ type: 'call', line, variable: Array.isArray(callStack) ? callStack[callStack.length - 1] : 'Main', after: Array.isArray(callStack) ? callStack.length : 1 }]
+          : [],
+      });
+      logs = [];
+    } catch {
+      logs.push({ type: 'log', message: row });
+    }
+  }
+  if (logs.length > 0) {
+    if (timeline.length === 0) {
+      timeline.push({ line: 1, variables: {}, callStack: ['Main'], consoleOutput: [] });
+    }
+    timeline[timeline.length - 1].consoleOutput.push(...logs);
+  }
+  return timeline;
+}
+
+export function executeCSharp(
+  source: string,
+  options?: { stdin?: string; maxSteps?: number; timeoutMs?: number; fileName?: string },
+): Promise<CSharpExecutionResult> {
+  // Serialize runs so they can share a restored temp project (avoids slow NuGet restore on every step).
+  const next = runQueue.then(() => executeCSharpInternal(source, options));
+  runQueue = next.catch(() => {});
+  return next;
+}
+
+async function executeCSharpInternal(
+  source: string,
+  options?: { stdin?: string; maxSteps?: number; timeoutMs?: number; fileName?: string },
+): Promise<CSharpExecutionResult> {
+  const tfm = await detectTargetFramework();
+  const dir = path.join(os.tmpdir(), `algoviz-cs-runner-${tfm}`);
+  fs.mkdirSync(dir, { recursive: true });
+  const fileName = options?.fileName ? path.basename(options.fileName) : 'Program.cs';
+  const csprojPath = path.join(dir, 'AlgoVizRun.csproj');
+  const sourcePath = path.join(dir, 'Program.cs');
+  const assetsPath = path.join(dir, 'obj', 'project.assets.json');
+  const dllPath = path.join(dir, 'bin', 'Debug', tfm, 'AlgoVizRun.dll');
+
+  const csproj = `<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>${tfm}</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+  </PropertyGroup>
+</Project>
+`;
+
+  if (!fs.existsSync(csprojPath) || fs.readFileSync(csprojPath, 'utf8') !== csproj) {
+    fs.writeFileSync(csprojPath, csproj, 'utf8');
+  }
+  fs.writeFileSync(sourcePath, instrumentCSharp(source, options?.maxSteps ?? 2000, fileName), 'utf8');
+
+  const needsRestore = !fs.existsSync(assetsPath);
+  const buildArgs = ['build', csprojPath, '--nologo', '-v', 'quiet'];
+  if (!needsRestore) buildArgs.push('--no-restore');
+
+  const build = await runCommand('dotnet', buildArgs, {
+    cwd: dir,
+    timeoutMs: needsRestore ? 60000 : 30000,
+  });
+  if (build.spawnError) {
+    return {
+      timeline: [],
+      analysis: null,
+      error: 'Could not start `dotnet`. Install the .NET SDK to visualize C# files.',
+    };
+  }
+  if (build.timedOut) {
+    return {
+      timeline: [],
+      analysis: null,
+      error: 'C# compilation timed out.',
+    };
+  }
+  if (build.exitCode !== 0) {
+    return {
+      timeline: [],
+      analysis: null,
+      error: (build.stderr || build.stdout).trim() || `C# build failed with code ${build.exitCode}.`,
+    };
+  }
+
+  const runTimeoutMs = options?.timeoutMs ?? 10000;
+  const run = await runCommand('dotnet', [dllPath], {
+    cwd: dir,
+    stdin: options?.stdin,
+    timeoutMs: runTimeoutMs,
+  });
+  if (run.spawnError) {
+    return {
+      timeline: [],
+      analysis: null,
+      error: 'Could not start `dotnet`. Install the .NET SDK to visualize C# files.',
+    };
+  }
+  if (run.timedOut) {
+    return {
+      timeline: [],
+      analysis: null,
+      error: `C# execution timed out after ${runTimeoutMs / 1000}s.`,
+    };
+  }
+
+  const timeline = parseCSharpTrace(run.stdout);
+  if (run.exitCode !== 0 && timeline.length === 0) {
+    return {
+      timeline: [],
+      analysis: null,
+      error: run.stderr.trim() || run.stdout.trim() || `C# exited with code ${run.exitCode}.`,
+    };
+  }
+  if (run.exitCode !== 0) {
+    return {
+      timeline,
+      analysis: analyzeComplexity(source, timeline),
+      error: run.stderr.trim() || `C# exited with code ${run.exitCode}.`,
+    };
+  }
+  if (timeline.length === 0) {
+    return {
+      timeline: [],
+      analysis: null,
+      error: 'No C# steps recorded. Include a class with a static Main method.',
+    };
+  }
+  if (run.stderr.trim()) {
+    timeline[timeline.length - 1].consoleOutput.push({ type: 'error', message: run.stderr.trim() });
+  }
+  return {
+    timeline,
+    analysis: analyzeComplexity(source, timeline),
+  };
+}

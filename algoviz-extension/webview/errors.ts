@@ -15,6 +15,7 @@ export interface ParsedError {
 }
 
 const DIAG = /^(?:<source>|[^\s:]+\.(?:cpp|cc|c|h|hpp)):(\d+):(\d+):\s*(fatal error|error):\s*(.*)$/;
+const CS_DIAG = /^\s*(?:[^\r\n]+\.cs)\((\d+),\d+\):\s*error\s+(CS\d+):\s*(.*?)\r?$/i;
 const SNIPPET = /^\s*\d+\s*\|\s?(.*)$/;
 
 // Injected tracer code, removed before matching a compiler snippet to the user's line.
@@ -62,6 +63,14 @@ export function parseError(raw: string, code: string, errorLine?: number): Parse
   const problems: ParsedProblem[] = [];
   let mentionsTracer = false;
   for (let i = 0; i < lines.length; i++) {
+    const csMatch = lines[i].match(CS_DIAG);
+    if (csMatch) {
+      const line = Number(csMatch[1]);
+      const message = `${csMatch[2]}: ${cleanMessage(csMatch[3].replace(/\s*\[[^\]]+\.csproj\]\s*$/, ''))}`;
+      if (/__AlgoViz/.test(message)) mentionsTracer = true;
+      if (!problems.some((p) => p.line === line && p.message === message)) problems.push({ line, message });
+      continue;
+    }
     const match = lines[i].match(DIAG);
     if (!match) continue;
     const message = cleanMessage(match[4]);

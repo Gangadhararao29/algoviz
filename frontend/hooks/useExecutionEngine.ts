@@ -16,6 +16,7 @@ interface ExecutionState {
 
 interface ExecutionControls {
   handleRun: (code: string, language: string, config?: ExecutionConfig) => Promise<boolean>;
+  loadResult: (timeline: Timeline, analysis?: ComplexityAnalysis | null, error?: string) => boolean;
   clearExecution: () => void;
   setIsPlaying: (playing: boolean) => void;
   setSpeed: (speed: number) => void;
@@ -82,6 +83,34 @@ export const useExecutionEngine = (): { state: ExecutionState; controls: Executi
     } finally {
       if (requestId === executionRequestRef.current) setIsExecuting(false);
     }
+  }, []);
+
+  const loadResult = useCallback((rawTimeline: Timeline, analysis?: ComplexityAnalysis | null, error?: string): boolean => {
+    executionRequestRef.current += 1;
+    setIsPlaying(false);
+    setIsExecuting(false);
+    if (error && rawTimeline.length === 0) {
+      setExecutionError(error);
+      setTimeline([]);
+      setComplexityAnalysis(null);
+      setCurrentStepIndex(-1);
+      return false;
+    }
+    const { steps: result } = processTimelineDiffEngine(rawTimeline);
+    setTimeline(result);
+    setComplexityAnalysis(analysis || null);
+    if (error) {
+      setExecutionError(error);
+      setCurrentStepIndex(result.length > 0 ? result.length - 1 : -1);
+      return false;
+    }
+    if (result.length > 0 && result[result.length - 1].isError) {
+      setExecutionError(result[result.length - 1].errorMessage || 'Error');
+      return false;
+    }
+    setExecutionError(null);
+    setCurrentStepIndex(0);
+    return true;
   }, []);
 
   const clearExecution = useCallback(() => {
@@ -179,6 +208,7 @@ export const useExecutionEngine = (): { state: ExecutionState; controls: Executi
     },
     controls: {
       handleRun,
+      loadResult,
       clearExecution,
       setIsPlaying,
       setSpeed,

@@ -22,6 +22,7 @@
   "activationEvents": [
     "onLanguage:cpp",
     "onLanguage:c",
+    "onLanguage:csharp",
     "onLanguage:javascript",
     "onLanguage:typescript",
     "onLanguage:javascriptreact",
@@ -165,7 +166,7 @@
         {
           "command": "algoviz.visualizeCurrentFile",
           "group": "1_run",
-          "when": "(editorLangId == cpp || editorLangId == c || editorLangId == javascript || editorLangId == typescript || editorLangId == javascriptreact || editorLangId == typescriptreact)"
+          "when": "(editorLangId == cpp || editorLangId == c || editorLangId == csharp || editorLangId == javascript || editorLangId == typescript || editorLangId == javascriptreact || editorLangId == typescriptreact)"
         }
       ],
       "editor/title": [
@@ -199,7 +200,7 @@
         {
           "command": "algoviz.visualizeCurrentFile",
           "group": "algoviz@1",
-          "when": "(editorLangId == cpp || editorLangId == c || editorLangId == javascript || editorLangId == typescript || editorLangId == javascriptreact || editorLangId == typescriptreact)"
+          "when": "(editorLangId == cpp || editorLangId == c || editorLangId == csharp || editorLangId == javascript || editorLangId == typescript || editorLangId == javascriptreact || editorLangId == typescriptreact)"
         },
         {
           "command": "algoviz.runToCursor",

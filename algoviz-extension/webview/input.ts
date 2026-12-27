@@ -13,7 +13,7 @@ function stripComments(code: string) {
     .replace(/"(?:\\.|[^"\\\n])*"/g, '""');
 }
 
-export function findInputReads(code: string, language: 'c++' | 'javascript'): InputRead[] {
+export function findInputReads(code: string, language: 'c++' | 'javascript' | 'c#'): InputRead[] {
   const reads: InputRead[] = [];
   stripComments(code)
     .split('\n')
@@ -25,6 +25,9 @@ export function findInputReads(code: string, language: 'c++' | 'javascript'): In
         }
         for (const m of text.matchAll(/\bgetline\s*\(\s*cin\s*,\s*([^,)]+)/g)) reads.push({ line, what: `${m[1].trim()} (whole line)` });
         if (/\b(scanf|getchar|fgets)\s*\(/.test(text)) reads.push({ line, what: text.match(/\b(scanf|getchar|fgets)/)![1] });
+      } else if (language === 'c#') {
+        const m = text.match(/\bConsole\s*\.\s*(ReadLine|Read|ReadKey)\s*\(/);
+        if (m) reads.push({ line, what: `Console.${m[1]}()` });
       } else if (/\bprompt\s*\(/.test(text)) {
         reads.push({ line, what: 'prompt()' });
       }
@@ -32,10 +35,10 @@ export function findInputReads(code: string, language: 'c++' | 'javascript'): In
   return reads;
 }
 
-/** What the tracer receives: lines for C++ (joined back as stdin), values for JS prompt(). */
-export function toInputValues(text: string, language: 'c++' | 'javascript'): Array<string | number> | undefined {
+/** What the tracer receives: lines for C++/C# (joined back as stdin), values for JS prompt(). */
+export function toInputValues(text: string, language: 'c++' | 'javascript' | 'c#'): Array<string | number> | undefined {
   if (!text.trim()) return undefined;
-  if (language === 'c++') return text.replace(/\s+$/, '').split('\n');
+  if (language === 'c++' || language === 'c#') return text.replace(/\s+$/, '').split('\n');
   return text
     .split(/\n/)
     .map((v) => v.trim())
