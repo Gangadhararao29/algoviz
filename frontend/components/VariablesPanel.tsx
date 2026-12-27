@@ -251,7 +251,7 @@ const Sparkline: React.FC<{
 
   const points = pointCoords.map((p) => `${p.x},${p.y}`).join(' ');
   const strokeColor = isSaffron ? '#f97316' : '#3b82f6';
-  const fillGradientId = `sparkline-grad-${Math.random().toString(36).substr(2, 9)}`;
+  const fillGradientId = `sparkline-grad-${React.useId().replace(/:/g, '')}`;
   const areaPoints = `${padding},${height - padding} ${points} ${width - padding},${height - padding}`;
 
   return (
