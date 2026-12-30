@@ -62,9 +62,9 @@ self.onmessage = async (e: MessageEvent) => {
     config?: ExecutionConfig;
   };
 
-  // C++ is no longer handled here — it uses Wasm Clang or Wandbox directly.
+  // C# is handled remotely via Godbolt, not in the JS worker.
   // This worker is strictly for JavaScript execution.
-  if (language === 'c++' || language === 'cpp') {
+  if (language === 'csharp' || language === 'c#') {
     self.postMessage({
       type: 'error',
       timeline: [
@@ -75,11 +75,11 @@ self.onmessage = async (e: MessageEvent) => {
           consoleOutput: [
             {
               type: 'error',
-              message: 'C++ execution is handled by the Wasm Clang engine, not the Web Worker.',
+              message: 'C# execution is handled by the C# runner, not the Web Worker.',
             },
           ],
           isError: true,
-          errorMessage: 'C++ should not be routed to the JS worker.',
+          errorMessage: 'C# should not be routed to the JS worker.',
         },
       ],
       errorType: 'runtime',

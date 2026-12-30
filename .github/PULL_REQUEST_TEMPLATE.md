@@ -7,8 +7,7 @@
 <!-- The program you traced, or the steps you followed. -->
 
 - [ ] `npm run build` passes
-- [ ] `algoviz-extension`: `npm run check-types` and `npm run build:webview` pass (if the extension changed)
-- [ ] `npx tsx scripts/check-cpp-tracer.mts` passes (if the C++ tracer changed)
+- [ ] `npx tsx scripts/check-csharp-tracer.mts` passes (if the C# tracer changed)
 
 ## Screenshots
 

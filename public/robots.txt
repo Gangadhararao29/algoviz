@@ -38,5 +38,5 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-Sitemap: https://algoviz.somyacodes.in/sitemap.xml
+Sitemap: https://codegraph.ai.studio/sitemap.xml
 

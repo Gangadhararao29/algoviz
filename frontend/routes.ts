@@ -1,5 +1,5 @@
 export type AppPage = 'home' | 'docs' | 'editor';
-export type AppLanguage = 'javascript' | 'c++' | 'java' | 'python';
+export type AppLanguage = 'javascript' | 'csharp' | 'java' | 'python';
 
 export const ROUTES = {
   home: '/',
@@ -7,7 +7,7 @@ export const ROUTES = {
   visualizerJavascript: '/visualizer/javascript/',
   visualizerJava: '/visualizer/java/',
   visualizerPython: '/visualizer/python/',
-  visualizerCpp: '/visualizer/cpp/',
+  visualizerCsharp: '/visualizer/csharp/',
 } as const;
 
 function normalizePath(pathname: string): string {
@@ -20,7 +20,7 @@ export function getPathForState(page: AppPage, language: AppLanguage = 'javascri
   if (page === 'editor') {
     if (language === 'java') return ROUTES.visualizerJava;
     if (language === 'python') return ROUTES.visualizerPython;
-    return language === 'c++' ? ROUTES.visualizerCpp : ROUTES.visualizerJavascript;
+    return language === 'csharp' ? ROUTES.visualizerCsharp : ROUTES.visualizerJavascript;
   }
   return ROUTES.home;
 }
@@ -38,8 +38,8 @@ export function getStateFromPath(pathname: string): {
   if (normalized === '/visualizer/java') return { page: 'editor', language: 'java' };
   if (normalized === '/visualizer/python') return { page: 'editor', language: 'python' };
 
-  if (normalized === '/visualizer/cpp') {
-    return { page: 'editor', language: 'c++' };
+  if (normalized === '/visualizer/csharp') {
+    return { page: 'editor', language: 'csharp' };
   }
 
   if (normalized === '/visualizer/javascript' || normalized === '/visualizer') {

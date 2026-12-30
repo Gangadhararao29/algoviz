@@ -1,17 +1,15 @@
 cff-version: 1.2.0
 message: If you use AlgoViz in teaching material or research, please cite it as below.
 title: AlgoViz
-abstract: AlgoViz visualizes JavaScript, Java, C++ and Python programs on the web and supports JavaScript and C++ in VS Code.
+abstract: AlgoViz visualizes JavaScript, Java, C# and Python programs in the browser.
 type: software
 authors:
-  - given-names: Somyajeet
-    family-names: Singh
-repository-code: https://github.com/somyacodes07/algoviz
-url: https://algoviz.somyacodes.in
+  - name: Gangadhararao29
+repository-code: https://github.com/Gangadhararao29/algoviz
 license: MIT
 keywords:
   - algorithm visualization
   - data structures
   - education
-  - c++
+  - csharp
   - javascript

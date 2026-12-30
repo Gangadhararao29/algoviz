@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://algoviz.somyacodes.in/</loc>
+    <loc>https://codegraph.ai.studio/</loc>
     <lastmod>2026-10-31</lastmod>
   </url>
   <url>
-    <loc>https://algoviz.somyacodes.in/visualizer/javascript/</loc>
+    <loc>https://codegraph.ai.studio/visualizer/javascript/</loc>
     <lastmod>2026-10-31</lastmod>
   </url>
   <url>
-    <loc>https://algoviz.somyacodes.in/visualizer/cpp/</loc>
-    <lastmod>2026-10-31</lastmod>
+    <loc>https://codegraph.ai.studio/visualizer/csharp/</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
-    <loc>https://algoviz.somyacodes.in/visualizer/java/</loc>
+    <loc>https://codegraph.ai.studio/visualizer/java/</loc>
     <lastmod>2026-12-23</lastmod>
   </url>
   <url>
-    <loc>https://algoviz.somyacodes.in/visualizer/python/</loc>
+    <loc>https://codegraph.ai.studio/visualizer/python/</loc>
     <lastmod>2026-12-24</lastmod>
   </url>
   <url>
-    <loc>https://algoviz.somyacodes.in/docs/</loc>
+    <loc>https://codegraph.ai.studio/docs/</loc>
     <lastmod>2026-10-31</lastmod>
   </url>
 </urlset>

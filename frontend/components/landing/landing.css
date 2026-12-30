@@ -45,11 +45,11 @@ body:has(.lp) {
   --dot: rgba(148, 163, 184, 0.14);
   --accent-tint: rgba(249, 115, 22, 0.2);
 }
-.lp[data-lang='cpp'] {
+.lp[data-lang='csharp'] {
   --accent: #3b82f6;
   --accent-tint: #dbeafe;
 }
-.dark .lp[data-lang='cpp'] {
+.dark .lp[data-lang='csharp'] {
   --accent-tint: rgba(59, 130, 246, 0.24);
 }
 
@@ -349,7 +349,7 @@ body:has(.lp) {
   transition: background-color 0.25s ease;
   transform: translate(0.11em, 0.11em) skewX(-6deg);
 }
-.lp:is([data-lang='python'], [data-lang='java'], [data-lang='cpp']) .lp-code-word::after {
+.lp:is([data-lang='python'], [data-lang='java'], [data-lang='csharp']) .lp-code-word::after {
   background: var(--accent);
 }
 .lp-code-row {
@@ -385,7 +385,7 @@ body:has(.lp) {
   background: var(--yellow);
   color: #0f172a;
 }
-.lp-launch-cpp {
+.lp-launch-csharp {
   background: var(--blue);
   color: #fff;
 }
@@ -595,10 +595,10 @@ body:has(.lp) {
 .lp-tree-labels .is-done {
   color: #fff;
 }
-.lp:is([data-lang='python'], [data-lang='cpp'], [data-lang='java']) .lp-tree-labels .is-stack {
+.lp:is([data-lang='python'], [data-lang='csharp'], [data-lang='java']) .lp-tree-labels .is-stack {
   color: #fff;
 }
-.lp:is([data-lang='python'], [data-lang='cpp'], [data-lang='java']) .lp-tree-labels .is-done {
+.lp:is([data-lang='python'], [data-lang='csharp'], [data-lang='java']) .lp-tree-labels .is-done {
   color: #0f172a;
 }
 .lp-var-depth {
@@ -649,7 +649,7 @@ body:has(.lp) {
 .lp-legend .is-done {
   background: var(--blue);
 }
-.lp[data-lang='cpp'] .lp-legend .is-done {
+.lp[data-lang='csharp'] .lp-legend .is-done {
   background: #f97316;
 }
 .lp[data-lang='python'] .lp-legend .is-done,
@@ -803,7 +803,7 @@ body:has(.lp) {
   font-size: 14px;
   white-space: nowrap;
 }
-.lp:is([data-lang='python'], [data-lang='cpp'], [data-lang='java']) .lp-run {
+.lp:is([data-lang='python'], [data-lang='csharp'], [data-lang='java']) .lp-run {
   color: #fff;
 }
 .lp-ctl:not(:disabled):active,
@@ -1128,7 +1128,7 @@ body:has(.lp) {
 .lp-file-js {
   background: var(--yellow);
 }
-.lp-file-cpp {
+.lp-file-csharp {
   background: var(--blue);
   color: #fff;
 }

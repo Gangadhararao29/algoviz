@@ -4,10 +4,10 @@ import ProgramInput from './frontend/components/ProgramInput';
 import { inputLine } from './frontend/utils/programInput';
 import { playLaunchTransition } from './frontend/components/landing/launchTransition';
 import { JAVA_TEMPLATES } from './frontend/templates/javaTemplates';
+import { CSHARP_TEMPLATES } from './frontend/templates/csharpTemplates';
 import React, { lazy, Suspense, useState, useEffect, useCallback, useRef } from "react";
 import { flushSync } from "react-dom";
 import { motion, AnimatePresence, Variants } from "framer-motion";
-import { Analytics } from "@vercel/analytics/react";
 
 import { useExecutionEngine } from "./frontend/hooks/useExecutionEngine";
 import { useSeoMetadata } from "./frontend/hooks/useSeoMetadata";
@@ -53,50 +53,6 @@ for (let i = 1; i <= limit; i++) {
 console.log("Final Sum:", sum);
 `;
 
-const CPP_DEFAULT_CODE = `// C++ Visualizer (Beta)
-#include <iostream>
-#include <vector>
-#include <algorithm>
-
-using namespace std;
-
-int findMax(vector<int> arr) {
-    int maxVal = arr[0];
-    for (int i = 1; i < arr.size(); i++) {
-        if (arr[i] > maxVal) {
-            maxVal = arr[i];
-        }
-    }
-    return maxVal;
-}
-
-int main() {
-    vector<int> numbers = {64, 25, 12, 22, 11};
-    cout << "Original: " << endl;
-    
-    for (int i = 0; i < numbers.size(); i++) {
-        cout << numbers[i] << " " << endl;
-    }
-    
-    // Sort the array
-    sort(numbers.begin(), numbers.end());
-    
-    cout << "Sorted!" << endl;
-    
-    int biggest = findMax(numbers);
-    
-    int sum = 0;
-    for (int x : numbers) {
-        sum = sum + x;
-    }
-    
-    cout << "Max: " << biggest << endl;
-    cout << "Sum: " << sum << endl;
-    
-    return 0;
-}
-`;
-
 function encodeShareLink(code: string, lang: string): string {
   const payload = JSON.stringify({ code, lang });
   const encoded = btoa(unescape(encodeURIComponent(payload)));
@@ -118,13 +74,13 @@ function decodeShareLink(): { code: string; lang: string } | null {
 function getDefaultCode(language: AppLanguage): string {
   if (language === "python") return PYTHON_TEMPLATES[0].code;
   if (language === "java") return JAVA_TEMPLATES[0].code;
-  return language === "c++" ? CPP_DEFAULT_CODE : JS_DEFAULT_CODE;
+  return language === "csharp" ? CSHARP_TEMPLATES[0].code : JS_DEFAULT_CODE;
 }
 
 function normalizeLanguage(lang?: string): AppLanguage {
   if (lang === "python") return "python";
   if (lang === "java") return "java";
-  return lang === "c++" || lang === "cpp" ? "c++" : "javascript";
+  return lang === "csharp" || lang === "c#" || lang === "cs" ? "csharp" : "javascript";
 }
 
 function readDraft(language: AppLanguage) {
@@ -244,7 +200,6 @@ const App: React.FC = () => {
     const defaultSettings: AppSettings = {
       themeColor: 'auto',
       showExplanations: true,
-      cppCompiler: 'api',
       arrayViewType: 'cells',
     };
     try {
@@ -312,12 +267,12 @@ const App: React.FC = () => {
     const text = readLine ? supplied ?? '' : '';
     const config = language === 'javascript'
       ? { inputValues: text ? text.replace(/\r?\n$/, '').split(/\r?\n/) : [] }
-      : { stdin: text, cppCompiler: settings.cppCompiler };
+      : { stdin: text };
     setConsoleExpanded(false);
     const success = await handleRun(code, language, config);
     if (success && window.matchMedia('(max-width: 767px)').matches) setMobileWorkspaceView('workspace');
     return success;
-  }, [stdin, isExecuting, setIsPlaying, readLine, language, settings.cppCompiler, handleRun, code]);
+  }, [stdin, isExecuting, setIsPlaying, readLine, language, handleRun, code]);
 
   const accent: Accent = settings.themeColor === 'auto' ? languages[language].accent : settings.themeColor;
   const themeColor = accent === 'saffron' ? 'saffron' : 'blue';
@@ -433,40 +388,8 @@ const App: React.FC = () => {
     }
   }, []);
 
-  // Auto-run has been removed per user request. 
+  // Auto-run has been removed per user request.
   // Execution will only start when the user explicitly clicks the "Run" button.
-
-  // VS Code Extension Integration
-  useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      const message = event.data;
-      if (message.command === 'setContext') {
-        const newLang = normalizeLanguage(message.language);
-        clearExecution();
-        setStdin(null);
-        setLanguage(newLang);
-        setCode(message.code || getDefaultCode(newLang));
-        setPage('editor');
-        setIsPlaying(false);
-      }
-    };
-    window.addEventListener('message', handleMessage);
-    
-    // Notify VS Code that the React app has loaded and is ready to receive context
-    // We use a global variable to avoid acquireVsCodeApi error on multiple calls (Strict Mode)
-    // @ts-ignore
-    if (typeof acquireVsCodeApi === 'function') {
-      // @ts-ignore
-      if (!window.vscodeApi) {
-        // @ts-ignore
-        window.vscodeApi = acquireVsCodeApi();
-      }
-      // @ts-ignore
-      window.vscodeApi.postMessage({ command: 'webviewReady' });
-    }
-
-    return () => window.removeEventListener('message', handleMessage);
-  }, [clearExecution, setIsPlaying]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -604,9 +527,8 @@ const App: React.FC = () => {
       setTemplates(PYTHON_TEMPLATES);
     } else if (language === 'java') {
       setTemplates(JAVA_TEMPLATES);
-    } else if (language === 'c++') {
-      const { CPP_TEMPLATES } = await import('./frontend/templates/cppTemplates');
-      setTemplates(CPP_TEMPLATES);
+    } else if (language === 'csharp') {
+      setTemplates(CSHARP_TEMPLATES);
     } else {
       const { JS_TEMPLATES } = await import('./frontend/templates/jsTemplates');
       setTemplates(JS_TEMPLATES);
@@ -629,7 +551,7 @@ const App: React.FC = () => {
   const handleCopyLink = useCallback(() => {
     const url = encodeShareLink(code, language);
     
-    // In VS Code Webviews, navigator.clipboard might be restricted or undefined.
+    // In restricted iframe contexts, navigator.clipboard might be unavailable.
     // We try it first, then fallback to execCommand.
     const copyToClipboard = async () => {
       try {
@@ -741,7 +663,6 @@ const App: React.FC = () => {
         page === "home" ? "bg-[#f7f0e3] dark:bg-[var(--dark-base)]" : theme === "dark" ? (effectiveThemeColor === "blue" ? "bg-mesh-dark-blue" : "bg-mesh-dark-saffron") : "bg-mesh-light"
       }`}
     >
-      <Analytics />
       <AnimatePresence initial={false} mode="wait">
         {page === "home" ? (
           <motion.div key="home" variants={routeVariants} initial="initial" animate="animate" exit="exit" className="relative w-full h-full">
@@ -752,7 +673,7 @@ const App: React.FC = () => {
                 onOpenDocs={handleOpenDocs}
                 docsHref={ROUTES.docs}
                 javascriptHref={ROUTES.visualizerJavascript}
-                cppHref={ROUTES.visualizerCpp}
+                csharpHref={ROUTES.visualizerCsharp}
                 javaHref={ROUTES.visualizerJava}
                 toggleTheme={toggleTheme}
                 theme={theme}
@@ -769,7 +690,7 @@ const App: React.FC = () => {
                 toggleTheme={toggleTheme}
                 homeHref={ROUTES.home}
                 javascriptHref={ROUTES.visualizerJavascript}
-                cppHref={ROUTES.visualizerCpp}
+                csharpHref={ROUTES.visualizerCsharp}
                 javaHref={ROUTES.visualizerJava}
               />
             </Suspense>
@@ -813,7 +734,6 @@ const App: React.FC = () => {
                   <WorkspaceEditor
                     key={language}
                     onClearError={clearError}
-                    cppCompiler={settings.cppCompiler}
                     errorLine={timeline.at(-1)?.isError ? timeline.at(-1)?.line : undefined}
                     accent={accent}
                     hasInput={stdin !== null}
@@ -933,7 +853,6 @@ const App: React.FC = () => {
             /></Suspense>
 
             {inputOpen && <ProgramInput language={language} line={readLine} value={stdin ?? ''}
-              localCpp={language === 'c++' && settings.cppCompiler === 'wasm'}
               close={() => setInputOpen(false)} run={text => {
                 setStdin(text);
                 setInputOpen(false);

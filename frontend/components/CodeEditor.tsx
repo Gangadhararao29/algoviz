@@ -197,7 +197,7 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
   };
 
   // Map our language IDs to Monaco's
-  const monacoLanguage = language === 'c++' ? 'cpp' : language;
+  const monacoLanguage = language === 'csharp' ? 'csharp' : language;
   const activeTheme = theme === 'light' ? 'algoviz-light' : `algoviz-dark-${themeColor}`;
 
   return (

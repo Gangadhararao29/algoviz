@@ -1,12 +1,12 @@
 # Features & UI Layouts
 
-Choose **JavaScript**, **Java 21**, **C++** or **Python** in the header. Edits are saved as a separate local draft for each language. Loading a template or snapshot replaces that draft. Save a named snapshot first if you want to keep both versions. Shared code opens separately until you edit it.
+Choose **JavaScript**, **Java 21**, **C#** or **Python** in the header. Edits are saved as a separate local draft for each language. Loading a template or snapshot replaces that draft. Save a named snapshot first if you want to keep both versions. Shared code opens separately until you edit it.
 
 ## Standard input
 
-Press **Run**. If AlgoViz detects an input read, it asks for values once. Use **Edit input** to change them. Detection uses source patterns, so an unused branch may still prompt. Choose **Run without input** to skip it. Python reads one line per `input()`. JavaScript reads one line per `prompt()` or `readline()` and returns `null` after the last line. Use `Number(prompt())` to read a number. Java reads `System.in`, and C++ reads `cin` or `getline`. Standard input stays out of saved drafts, snapshots and share links. Switching languages clears the input.
+Press **Run**. If AlgoViz detects an input read, it asks for values once. Use **Edit input** to change them. Detection uses source patterns, so an unused branch may still prompt. Choose **Run without input** to skip it. Python reads one line per `input()`. JavaScript reads one line per `prompt()` or `readline()` and returns `null` after the last line. Use `Number(prompt())` to read a number. Java reads `System.in`, and C# reads `Console.ReadLine()` / `Console.ReadKey()`. Standard input stays out of saved drafts, snapshots and share links. Switching languages clears the input.
 
-Java and remote C++ send code and input to Godbolt. Local C++ may fall back to Godbolt if the local engine fails. Avoid sensitive data.
+Java and C# send code and input to Godbolt. Avoid sensitive data.
 
 ## 1. Step-by-Step Execution
 
@@ -43,12 +43,12 @@ The current line is read too. Cells it **writes** are filled orange, and cells i
 
 The Complexity view provides heuristic estimates, not a proof of asymptotic complexity:
 
-- **Big-O notation** estimated from source structure (JS and Python) or source and trace patterns (Java and C++)
+- **Big-O notation** estimated from source structure (JS and Python) or source and trace patterns (Java and C#)
 - **Operations count** showing total traced steps
 - **Unique lines** executed
 - **Peak stack depth** for recursion analysis
 - **Hot-line heatmap** showing which lines run most frequently
-- Available for **JavaScript, Java, C++ and Python**; treat estimates as guidance, especially for code that does not match common algorithm patterns.
+- Available for **JavaScript, Java, C# and Python**; treat estimates as guidance, especially for code that does not match common algorithm patterns.
 
 ## 5. Command Palette Templates
 
@@ -58,13 +58,13 @@ Press `Cmd+K` to launch the **Templates Command Palette**:
 - **Data Structures**: Linked List traversals, Stack implementations
 - **Graphs**: BFS, DFS, Dijkstra
 - **Math**: Sieve of Eratosthenes, Fibonacci
-- Available for JavaScript, Java, C++ and Python
+- Available for JavaScript, Java, C# and Python
 
 ## 6. Monaco Code Editor
 
 Microsoft's Monaco Editor provides:
 
-- Full syntax highlighting for JavaScript, Java, C++ and Python
+- Full syntax highlighting for JavaScript, Java, C# and Python
 - The active line highlights as the execution cursor steps through time
 - Compiler and runtime errors appear beside the editor. If the engine reports a source line, Monaco marks it.
 - Dark mode support
@@ -77,7 +77,7 @@ During forward playback, exchanged array values travel between their cells. This
 
 ## 8. Console Output
 
-Console opens once when playback reaches output. It replays `print` (Python), `console.log` (JS), `System.out` (Java) and `cout` (C++) output:
+Console opens once when playback reaches output. It replays `print` (Python), `console.log` (JS), `System.out` (Java) and `Console.WriteLine` (C#) output:
 
 - Output appears at the exact step it was emitted
 - Error messages display with distinct styling
@@ -119,8 +119,7 @@ Click the **Share** button to generate a shareable URL that encodes your current
 
 Click the gear icon in the Workbench header to open the Preferences dialog:
 - Turn off **Step explanations** in Settings to hide the English summary above the visualization. The preference persists across reloads.
-- **Permanent Theme Accent**: Toggle between **Auto** (language-adaptive saffron/crimson/blue/emerald theme transition), **Saffron** (JavaScript-styled orange Neo-Brutalist look), **Crimson** (Java), **Emerald** (Python), or **Blue** (C++) to pin your preferred layout style.
-- **C++ Compiler Strategy**: Choose **Godbolt Remote API** (sends instrumented code to a remote compiler) or **WebAssembly Clang Engine** (runs the compiler bundle in the browser). Godbolt is the current default; Wasm mode can fall back to Godbolt if initialization fails.
+- **Permanent Theme Accent**: Toggle between **Auto** (language-adaptive saffron/crimson/blue/emerald theme transition), **Saffron** (JavaScript-styled orange Neo-Brutalist look), **Crimson** (Java), **Emerald** (Python), or **Blue** (C#) to pin your preferred layout style.
 - **Default Array Rendering**: Configure 1D array visualizers to display standard **Memory Cells** or numeric **Bar Charts** (height communicates relative ordering).
 
 ## 12. Enlarged Diagram View (Zoomable & Pannable Modal)

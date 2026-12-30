@@ -175,7 +175,7 @@ const TemplatePalette: React.FC<TemplatePaletteProps> = ({
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder={`Search ${language === 'python' ? 'Python' : language === 'java' ? 'Java' : language === 'c++' ? 'C++' : 'JavaScript'} templates...`}
+                      placeholder={`Search ${language === 'python' ? 'Python' : language === 'java' ? 'Java' : language === 'csharp' ? 'C#' : 'JavaScript'} templates...`}
                       className="min-w-0 flex-1 bg-transparent border-none outline-none text-slate-800 dark:text-slate-200 font-medium placeholder-slate-400 dark:placeholder-slate-600"
                     />
                     <div className="hidden md:flex items-center whitespace-nowrap gap-1.5 opacity-50">

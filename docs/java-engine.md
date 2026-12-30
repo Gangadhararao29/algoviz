@@ -27,7 +27,7 @@ Press **Run**, enter `4 7 2`, and run. Step to the end to see 4, 11 and 13 in th
 
 ## How tracing works
 
-The Lezer Java parser finds methods, blocks and statements. AlgoViz adds probes without adding source lines, removes the package declaration and adapts public top-level types for the remote filename. OpenJDK 21 compiles the result. Probes capture source lines, stack frames, initialized locals, parameters and selected fields. The browser separates records from program output and uses the same playback and diagram components as C++ and JavaScript.
+The Lezer Java parser finds methods, blocks and statements. AlgoViz adds probes without adding source lines, removes the package declaration and adapts public top-level types for the remote filename. OpenJDK 21 compiles the result. Probes capture source lines, stack frames, initialized locals, parameters and selected fields. The browser separates records from program output and uses the same playback and diagram components as C# and JavaScript.
 
 Arrays, matrices, common collections, maps and user-defined nodes produce inspectable values. Object snapshots are bounded by depth and size. Repeated references along a cycle show up as `[Circular]`. Some JDK objects appear by type name. The complexity panel uses source patterns and observed steps, so library calls can hide work.
 

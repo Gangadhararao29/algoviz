@@ -4,7 +4,7 @@ import reactPlugin from "eslint-plugin-react";
 import globals from "globals";
 
 export default tseslint.config(
-  { ignores: ["dist", "node_modules", "docs", "public", ".vscode", "assets", "algoviz-extension", "visualizer"] },
+  { ignores: ["dist", "node_modules", "docs", "public", ".vscode", "assets", "visualizer"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

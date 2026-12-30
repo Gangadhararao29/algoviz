@@ -1,6 +1,6 @@
 # Complexity & Telemetry Analysis
 
-AlgoViz provides **heuristic time and auxiliary space estimates** for JavaScript, Java, C++ and Python code. The Complexity view displays estimated Big-O notation, growth curves, hotspot heatmaps, and call stack metrics. These estimates are educational hints and cannot prove an algorithm's asymptotic bound from one execution.
+AlgoViz provides **heuristic time and auxiliary space estimates** for JavaScript, Java, C# and Python code. The Complexity view displays estimated Big-O notation, growth curves, hotspot heatmaps, and call stack metrics. These estimates are educational hints and cannot prove an algorithm's asymptotic bound from one execution.
 
 ## How It Works
 
@@ -20,7 +20,7 @@ For JavaScript code, AlgoViz uses [Acorn](https://github.com/acornjs/acorn) to p
 
 Python’s AST provides loop and comprehension nesting, sorting calls and patterns such as halving a search range. Recorded calls help identify recursion. Library costs and data-dependent bounds may be missed.
 
-### Java and C++ estimates
+### Java and C# estimates
 
 AlgoViz combines source patterns and recorded calls. Java library operations such as streams may perform work between snapshots.
 

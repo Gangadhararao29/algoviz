@@ -12,7 +12,7 @@ export interface SceneState {
   current: number;
   graphStep: number;
   drift: number;
-  cpp: number;
+  csharp: number;
   java: number;
   python: number;
   fade: number;
@@ -428,7 +428,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: { reduced: boolean 
     mouse.x += (mouse.tx - mouse.x) * 0.1;
     mouse.y += (mouse.ty - mouse.y) * 0.1;
 
-    const values = [state.morph, state.step, state.current, state.graphStep, state.cpp, state.java, state.python, state.fade, state.offsetX, state.offsetY, state.scale, state.rotY, state.barMoving, state.burst, mouse.x, mouse.y, state.drift];
+    const values = [state.morph, state.step, state.current, state.graphStep, state.csharp, state.java, state.python, state.fade, state.offsetX, state.offsetY, state.scale, state.rotY, state.barMoving, state.burst, mouse.x, mouse.y, state.drift];
     let changed = dirty;
     for (let i = 0; i < values.length; i++) {
       if (Math.abs(values[i] - last[i]) > 0.0002) changed = true;
@@ -461,7 +461,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: { reduced: boolean 
     gl.uniform1f(u('uCurrent'), state.current);
     gl.uniform1f(u('uGraphStep'), state.graphStep);
     gl.uniform1f(u('uDrift'), state.drift);
-    gl.uniform3f(u('uLanguage'), state.cpp, state.java, state.python);
+    gl.uniform3f(u('uLanguage'), state.csharp, state.java, state.python);
     gl.uniform1f(u('uFade'), state.fade);
     gl.uniform1f(u('uScale'), state.scale);
     // Protect the counters of small letters on phone screens.

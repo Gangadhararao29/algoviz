@@ -4,20 +4,16 @@
 
 # AlgoViz
 
-### Paste your JavaScript, Java, C++ or Python. Watch it run, one line at a time.
+### Paste your JavaScript, Java, C# or Python. Watch it run, one line at a time.
 
 Step through your own code in the browser and see every array, tree, graph, heap, stack and DP table change as it executes. No account, no install.
 
 <p>
-  <a href="https://algoviz.somyacodes.in"><img src="https://img.shields.io/badge/Try_it_live-algoviz.somyacodes.in-f97316?style=for-the-badge" alt="Try it live" /></a>
-  <a href="https://github.com/somyacodes07/algoviz/stargazers"><img src="https://img.shields.io/github/stars/somyacodes07/algoviz?style=for-the-badge&color=facc15&labelColor=0f172a" alt="GitHub stars" /></a>
-  <a href="https://marketplace.visualstudio.com/items?itemName=somyacodes.algoviz-vscode"><img src="https://img.shields.io/badge/VS_Code-Extension-3b82f6?style=for-the-badge&logo=visualstudiocode" alt="VS Code extension" /></a>
+  <a href="https://github.com/Gangadhararao29/algoviz/stargazers"><img src="https://img.shields.io/github/stars/Gangadhararao29/algoviz?style=for-the-badge&color=facc15&labelColor=0f172a" alt="GitHub stars" /></a>
 </p>
 <p>
-  <a href="https://github.com/somyacodes07/algoviz/actions/workflows/ci.yml"><img src="https://github.com/somyacodes07/algoviz/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://marketplace.visualstudio.com/items?itemName=somyacodes.algoviz-vscode"><img src="https://img.shields.io/visual-studio-marketplace/v/somyacodes.algoviz-vscode?label=marketplace" alt="Marketplace version" /></a>
-  <a href="https://marketplace.visualstudio.com/items?itemName=somyacodes.algoviz-vscode"><img src="https://img.shields.io/visual-studio-marketplace/i/somyacodes.algoviz-vscode" alt="Installs" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/somyacodes07/algoviz" alt="MIT license" /></a>
+  <a href="https://github.com/Gangadhararao29/algoviz/actions/workflows/ci.yml"><img src="https://github.com/Gangadhararao29/algoviz/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Gangadhararao29/algoviz" alt="MIT license" /></a>
 </p>
 
 <img src="assets/demo/workbench.gif" alt="Dijkstra running in the AlgoViz workbench: the graph lights up node by node while distances update under each node" width="100%" />
@@ -31,7 +27,7 @@ Step through your own code in the browser and see every array, tree, graph, heap
 - **It runs your code, not canned animations.** Paste any algorithm and AlgoViz traces it, line by line, in a sandbox in your browser.
 - **It figures out what to draw.** Arrays, strings, grids, linked lists, trees, tries, graphs, heaps, stacks, queues, hash maps and tables of structs are detected from the shape of your data.
 - **It shows what each line touches.** The cells a line reads and writes are marked, so `dp[i][j] = max(dp[i-1][j], dp[i][j-1])` finally makes sense.
-- **JavaScript, Java, C++ and Python.** C++ STL containers, `priority_queue`, pairs and your own structs all show up with real field names.
+- **JavaScript, Java, C# and Python.** C# collections, dictionaries, arrays and your own classes all show up with real field names.
 
 ## See it in action
 
@@ -90,25 +86,16 @@ Step through your own code in the browser and see every array, tree, graph, heap
 | **Complexity** | Big-O estimates with a heatmap of the hottest lines. Estimates are guidance, not proofs. |
 | **Language switcher** | Keep a local draft for each web language. Run prompts for detected input and reuses it until you switch programs. |
 | **Call tree** | Follow recursion as it happens and select any recorded call to revisit it. |
-| **Templates** | Press `Cmd/Ctrl + K` for 100+ ready-made algorithms in JavaScript, Java, C++ and Python: sorting, DP, graphs, trees and more. |
+| **Templates** | Press `Cmd/Ctrl + K` for 100+ ready-made algorithms in JavaScript, Java, C# and Python: sorting, DP, graphs, trees and more. |
 | **Share and embed** | Share a link that carries your code, or embed the workbench with `?embed=true`. |
 | **Annotations** | Pin notes to specific steps to build a walkthrough. |
-| **VS Code** | A sidebar that highlights the running line in your own editor, asks for `cin` input, and works offline. |
 
 ## Try it
-
-**In the browser:** open [algoviz.somyacodes.in](https://algoviz.somyacodes.in), pick `index.js`, `Main.java` or `main.cpp`, and press **Run**.
-
-**In VS Code:** install [AlgoViz](https://marketplace.visualstudio.com/items?itemName=somyacodes.algoviz-vscode), open a `.cpp` or `.js` file, and press **⌘⌥V** (Ctrl+Alt+V on Windows/Linux). The running line lights up in your editor, and the AlgoViz sidebar draws your data structures.
-
-<div align="center">
-  <img src="algoviz-extension/media/demo.gif" alt="AlgoViz in VS Code stepping through bubble sort" width="100%" />
-</div>
 
 **Locally:**
 
 ```bash
-git clone https://github.com/somyacodes07/algoviz.git
+git clone https://github.com/Gangadhararao29/algoviz.git
 cd algoviz
 npm install
 npm run dev
@@ -125,7 +112,7 @@ graph LR
     B -->|Python| P[Pyodide + Python tracing in a Web Worker]
     B -->|Java| J[Lezer instrumentation + OpenJDK 21 on Godbolt]
     J --> E
-    B -->|C++| D[Tree-sitter instrumenter + Wasm Clang or Godbolt]
+    B -->|C#| D[Tree-sitter instrumenter + .NET 10.0 on Godbolt]
     C --> E[Step timeline]
     D --> E
     E --> F[Structure detector]
@@ -138,7 +125,7 @@ Your code is instrumented to record variable and stack snapshots, run in a sandb
 - **JavaScript:** Acorn instrumentation, run in a Web Worker with a step limit.
 - **Python (web only)** runs locally in a Pyodide worker. Start with one of 28 examples. The first run downloads the runtime.
 - **Java (web only):** Open **Main.java** and run a single file with a main method. Run sends code and standard input to Godbolt. Avoid sensitive data.
-- **C++:** Tree-sitter instrumentation, compiled with WebAssembly Clang on your machine, or remotely with GCC.
+- **C# (web only):** Open **Program.cs** and run a single file with top-level statements or a `Main` method. Run sends code and standard input to Godbolt (.NET 10.0 CoreCLR). Avoid sensitive data.
 
 ## Documentation
 
@@ -147,16 +134,15 @@ Your code is instrumented to record variable and stack snapshots, run in a sandb
 - [Features and UI](docs/features-and-ui.md)
 - [Python engine and examples](docs/python-engine.md)
 - [Java engine and standard input](docs/java-engine.md)
-- [C++ engine](docs/cpp-engine.md)
+- [C# engine](docs/csharp-engine.md)
 - [Instrumentation sandbox](docs/instrumentation-sandbox.md)
 - [Complexity analysis](docs/complexity-analysis.md)
 - [Templates and palette](docs/templates-and-palette.md)
 - [Architecture](docs/architecture.md)
-- [VS Code extension](docs/vscode-extension.md)
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. If a data structure shows up wrong, please [open an issue](https://github.com/somyacodes07/algoviz/issues/new/choose) with the code you ran; those reports are the fastest way to make detection better.
+Bug reports, ideas and pull requests are welcome. If a data structure shows up wrong, please [open an issue](https://github.com/Gangadhararao29/algoviz/issues/new/choose) with the code you ran; those reports are the fastest way to make detection better.
 
 Read the [contributing guide](CONTRIBUTING.md) for setup, the project layout and the checks to run. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](SECURITY.md).
 
@@ -164,13 +150,13 @@ What changed and when: [CHANGELOG.md](CHANGELOG.md).
 
 ## Support
 
-AlgoViz is free and open source. If it helped you learn, teach or pass an interview, a ⭐ on this repo helps more people find it, and you can [sponsor the project](https://github.com/sponsors/somyacodes07).
+AlgoViz is free and open source. If it helped you learn, teach or pass an interview, a ⭐ on this repo helps more people find it.
 
 ## License
 
-[MIT](LICENSE) © Somyajeet Singh. Teaching with AlgoViz? See [CITATION.cff](CITATION.cff) for how to cite it.
+[MIT](LICENSE) — Teaching with AlgoViz? See [CITATION.cff](CITATION.cff) for how to cite it.
 
 <div align="center">
   <br />
-  Made by <a href="https://github.com/somyacodes07"><strong>Somyajeet Singh</strong></a>
+  Repository: <a href="https://github.com/Gangadhararao29/algoviz"><strong>Gangadhararao29/algoviz</strong></a>
 </div>

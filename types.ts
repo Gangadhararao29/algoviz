@@ -97,14 +97,12 @@ export interface Breakpoint {
 
 /** Configuration passed to the executor worker */
 export interface ExecutionConfig {
-  /** Raw standard input for Java and C++ programs. */
+  /** Raw standard input for Java and C# programs. */
   stdin?: string;
   /** Maximum execution steps before infinite-loop detection (default: 2000) */
   maxSteps?: number;
   /** Maximum execution time in ms before timeout (default: 5000) */
   timeoutMs?: number;
-  /** Input values for cin simulation */
+  /** Input values for stdin simulation */
   inputValues?: Array<number | string>;
-  /** C++ Compiler Strategy override */
-  cppCompiler?: 'api' | 'wasm';
 }

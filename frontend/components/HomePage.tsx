@@ -23,15 +23,14 @@ interface HomePageProps {
   onOpenDocs: () => void;
   docsHref: string;
   javascriptHref: string;
-  cppHref: string;
+  csharpHref: string;
   javaHref: string;
   toggleTheme: (e: React.MouseEvent<HTMLElement>) => void;
   theme: 'light' | 'dark';
   onHoverLanguage?: (lang: string | null) => void;
 }
 
-const GITHUB_URL = 'https://github.com/somyacodes07/AlgoViz';
-const VSCODE_URL = 'https://marketplace.visualstudio.com/items?itemName=somyacodes.algoviz-vscode';
+const GITHUB_URL = 'https://github.com/Gangadhararao29/algoviz';
 
 const T = {
   docs: 'Docs',
@@ -41,14 +40,13 @@ const T = {
   selectFile: 'Choose a language.',
   ctaSub: 'Free to use, with no account needed. Step through your own code in seconds.',
   readDocs: 'Read documentation',
-  vscode: 'Get VS Code extension',
   running: 'fibonacci(6) call tree',
   traceTitle: 'Control the flow of time.',
   traceSub: 'A real run of fibonacci(6). Press run, step one line at a time, or tap a node to jump to that call.',
   whyTitle: 'Why use AlgoViz?',
   featureTitle: 'See the interface before you start',
-  featureSub: 'A code editor, variable inspector, console playback, and call stack timeline in one place, for JavaScript, Java, C++ and Python.',
-  launchTitle: 'Launch into JavaScript, Java, C++ or Python',
+  featureSub: 'A code editor, variable inspector, console playback, and call stack timeline in one place, for JavaScript, Java, C# and Python.',
+  launchTitle: 'Launch into JavaScript, Java, C# or Python',
   launchDesc: 'Choose a language to open its visualizer.',
   followTitle: 'Follow variables, stack frames, and console output',
   followDesc: 'The workbench focuses on the runtime state that matters during recursion, sorting, graph traversal, and debugging.',
@@ -61,7 +59,7 @@ const FEATURES = [
     icon: Terminal,
     color: '#bfdbfe',
     title: 'Multi-language support',
-    desc: 'Step through the same algorithm in JavaScript, Java, C++ or Python.',
+    desc: 'Step through the same algorithm in JavaScript, Java, C# or Python.',
   },
   {
     icon: Eye,
@@ -102,12 +100,12 @@ const FILES = [
     code: ['static int fib(int n) {', '  if (n < 2) return n;', '  return fib(n-1) + fib(n-2);', '}'],
   },
   {
-    name: 'main.cpp',
-    lang: 'c++' as const,
-    label: 'C++',
-    className: 'lp-file-cpp',
+    name: 'Program.cs',
+    lang: 'csharp' as const,
+    label: 'C#',
+    className: 'lp-file-csharp',
     icon: Cpu,
-    code: ['int fib(int n) {', '  if (n <= 1) return n;', '  return fib(n-1) + fib(n-2);', '}'],
+    code: ['int Fib(int n) {', '  if (n <= 1) return n;', '  return Fib(n-1) + Fib(n-2);', '}'],
   },
   {
     name: 'main.py',
@@ -137,7 +135,7 @@ const HomePage: React.FC<HomePageProps> = ({
   onOpenDocs,
   docsHref,
   javascriptHref,
-  cppHref,
+  csharpHref,
   javaHref,
   toggleTheme,
   theme,
@@ -149,7 +147,7 @@ const HomePage: React.FC<HomePageProps> = ({
   const sceneRef = useRef<ParticleScene | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const [focusLang, setFocusLang] = useState<string | null>(null);
-  const langRef = useRef({ cpp: Number(language === 'c++'), java: Number(language === 'java'), python: Number(language === 'python') });
+  const langRef = useRef({ csharp: Number(language === 'csharp'), java: Number(language === 'java'), python: Number(language === 'python') });
   const playhead = useRef({ step: 0, current: 0, burst: 0 });
   const [motionPreference] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)'));
   const [reduced, setReduced] = useState(motionPreference.matches);
@@ -169,7 +167,7 @@ const HomePage: React.FC<HomePageProps> = ({
 
   useEffect(() => {
     const tween = gsap.to(langRef.current, {
-      cpp: Number(activeLang === 'c++'),
+      csharp: Number(activeLang === 'csharp'),
       python: Number(activeLang === 'python'),
       java: Number(activeLang === 'java'),
       duration: reduced ? 0 : 0.35,
@@ -237,7 +235,7 @@ const HomePage: React.FC<HomePageProps> = ({
         current: 0,
         graphStep: 0,
         drift: 0,
-        cpp: 0,
+        csharp: 0,
         java: 0,
         python: 0,
         fade: 1,
@@ -314,7 +312,7 @@ const HomePage: React.FC<HomePageProps> = ({
             + (reduced ? 0 : scatter.progress + wordIn.progress);
           state.drift = drift.progress;
           state.morph = reduced ? targetMorph : Math.abs(targetMorph - state.morph) < 0.0005 ? targetMorph : damp(state.morph, targetMorph);
-          state.cpp = langRef.current.cpp;
+          state.csharp = langRef.current.csharp;
           state.java = langRef.current.java;
           state.python = langRef.current.python;
           state.burst = playhead.current.burst;
@@ -523,7 +521,7 @@ const HomePage: React.FC<HomePageProps> = ({
   );
 
   const launchProps = (lang: keyof typeof languages) => ({
-    href: lang === 'python' ? paths.visualizerPython : lang === 'java' ? javaHref : lang === 'c++' ? cppHref : javascriptHref,
+    href: lang === 'python' ? paths.visualizerPython : lang === 'java' ? javaHref : lang === 'csharp' ? csharpHref : javascriptHref,
     onClick: (e: React.MouseEvent<HTMLElement>) => {
       // Let the browser handle open-in-new-tab clicks.
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -547,7 +545,7 @@ const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <div ref={rootRef} className="lp" data-lang={activeLang === 'python' ? 'python' : activeLang === 'java' ? 'java' : activeLang === 'c++' ? 'cpp' : 'js'} data-reduced={reduced}>
+    <div ref={rootRef} className="lp" data-lang={activeLang === 'python' ? 'python' : activeLang === 'java' ? 'java' : activeLang === 'csharp' ? 'csharp' : 'js'} data-reduced={reduced}>
       <div className="lp-stage" aria-hidden="true">
         <canvas ref={canvasRef} />
       </div>
@@ -596,7 +594,7 @@ const HomePage: React.FC<HomePageProps> = ({
                 <span className="lp-code-word">
                   <b>code</b>
                 </span>
-                <span className="lp-poster-tag">JS + Java + C++ + Python</span>
+                <span className="lp-poster-tag">JS + Java + C# + Python</span>
               </span>
               <span className="lp-h1-line">really works.</span>
             </h1>
@@ -608,8 +606,8 @@ const HomePage: React.FC<HomePageProps> = ({
               <a {...launchProps('java')} className="lp-launch lp-launch-java lp-press">
                 <Coffee size={20} strokeWidth={2.5} /> Main.java
               </a>
-              <a {...launchProps('c++')} className="lp-launch lp-launch-cpp lp-press">
-                <Cpu size={20} strokeWidth={2.5} /> main.cpp
+              <a {...launchProps('csharp')} className="lp-launch lp-launch-csharp lp-press">
+                <Cpu size={20} strokeWidth={2.5} /> Program.cs
               </a>
               <a {...launchProps('python')} className="lp-launch lp-launch-python lp-press">
                 <Terminal size={20} strokeWidth={2.5} /> main.py
@@ -618,9 +616,6 @@ const HomePage: React.FC<HomePageProps> = ({
             <div className="lp-hero-links lp-intro">
               <a {...docsProps} className="lp-tag lp-press">
                 <BookOpen size={14} strokeWidth={2.5} /> {T.readDocs}
-              </a>
-              <a href={VSCODE_URL} target="_blank" rel="noopener noreferrer" className="lp-tag lp-press">
-                {T.vscode}
               </a>
             </div>
           </div>
@@ -767,9 +762,6 @@ const HomePage: React.FC<HomePageProps> = ({
             </a>
             <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="lp-link">
               {T.githubStar}
-            </a>
-            <a href={VSCODE_URL} target="_blank" rel="noopener noreferrer" className="lp-link">
-              {T.vscode}
             </a>
           </nav>
         </footer>

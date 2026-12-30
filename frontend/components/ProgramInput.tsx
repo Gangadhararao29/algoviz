@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Play, X } from 'lucide-react';
 import type { AppLanguage } from '../routes';
 
-export default function ProgramInput({language, line, value, close, run, localCpp}: {
+export default function ProgramInput({language, line, value, close, run}: {
   language: AppLanguage; line: number; value: string; close: () => void;
-  run: (value: string) => void; localCpp: boolean;
+  run: (value: string) => void;
 }) {
   const [text, setText] = useState(value);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -29,8 +29,8 @@ export default function ProgramInput({language, line, value, close, run, localCp
         onChange={e => setText(e.target.value)} onKeyDown={e => {
           if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(text); }
         }} placeholder="Type or paste input" className="resize-none p-2 text-sm font-mono bg-transparent border-2 border-slate-400"/>
-      <p className="text-xs">{language === 'java' || language === 'c++' ?
-        localCpp ? 'If local compilation fails to start, Godbolt receives code and input.' : 'Run sends code and input to Godbolt.' :
+      <p className="text-xs">{language === 'java' || language === 'csharp' ?
+        'Run sends code and input to Godbolt.' :
         'Runs locally in this browser.'} Input stays available until you switch programs.</p>
       <div className="flex items-center justify-end gap-4">
         <button type="button" className="text-xs font-bold" onClick={close}>Cancel</button>

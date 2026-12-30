@@ -24,7 +24,7 @@ This applies in all project spaces: issues, pull requests, discussions, and anyw
 
 ## Reporting
 
-If someone's behaviour makes you uncomfortable, contact the maintainer, [@somyacodes07](https://github.com/somyacodes07), privately through GitHub. Reports are kept confidential.
+If someone's behaviour makes you uncomfortable, contact the maintainer, [@Gangadhararao29](https://github.com/Gangadhararao29), privately through GitHub. Reports are kept confidential.
 
 ## Enforcement
 

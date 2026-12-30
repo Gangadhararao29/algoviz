@@ -16,7 +16,6 @@ interface WorkspaceEditorProps {
   code: string;
   executionError?: string | null;
   errorLine?: number;
-  cppCompiler: 'api' | 'wasm';
   onClearError: () => void;
   isPlaying: boolean;
   isExecuting?: boolean;
@@ -40,7 +39,7 @@ const WorkspaceEditor: React.FC<WorkspaceEditorProps> = ({
   theme,
   themeColor,
   code,
-  executionError, errorLine, cppCompiler, onClearError,
+  executionError, errorLine, onClearError,
   isPlaying,
   isExecuting,
   currentStepLine,
@@ -56,10 +55,10 @@ const WorkspaceEditor: React.FC<WorkspaceEditorProps> = ({
   currentStepIndex = 0,
   onSaveAnnotation,
 }) => {
-  const diagnostic = executionError?.match(/(?:line\s+|(?:<source>|[\w.-]+\.(?:cpp|java|cc))[:(]|\()(\d+)(?=[:)\s])/i);
+  const diagnostic = executionError?.match(/(?:line\s+|(?:<source>|[\w.-]+\.(?:cs|java))[:(]|\()(\d+)(?=[:)\s])/i);
   const line = Number(diagnostic?.[1] ?? errorLine);
   const validLine = executionError && line > 0 && line <= code.split('\n').length ? line : undefined;
-  const remote = language === 'java' || language === 'c++';
+  const remote = language === 'java' || language === 'csharp';
   const [editingNote, setEditingNote] = useState(false);
   const [noteText, setNoteText] = useState('');
 
@@ -144,7 +143,7 @@ const WorkspaceEditor: React.FC<WorkspaceEditorProps> = ({
         {needsInput && <button type="button" onClick={onInput} disabled={isExecuting}
           className="font-bold whitespace-nowrap underline underline-offset-2 py-1">{hasInput ? 'Edit input' : 'Input'}</button>}
         {remote && <span className="ml-auto truncate text-[11px]">
-          {language === 'c++' && cppCompiler === 'wasm' ? 'Godbolt fallback' : needsInput ? 'Code + input → Godbolt' : 'Code → Godbolt'}
+          {needsInput ? 'Code + input → Godbolt' : 'Code → Godbolt'}
         </span>}
       </div>}
 

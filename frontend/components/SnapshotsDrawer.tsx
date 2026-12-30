@@ -118,7 +118,7 @@ const SnapshotsDrawer: React.FC<SnapshotsDrawerProps> = ({
                             snap.language === 'javascript'
                               ? 'border-amber-400 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-400'
                               : 'border-blue-400 bg-blue-50 text-blue-700 dark:border-blue-700 dark:bg-blue-900/20 dark:text-blue-400'
-                          }`}>{snap.language === 'javascript' ? 'JS' : snap.language === 'python' ? 'Python' : snap.language === 'java' ? 'Java' : 'C++'}</span>
+                          }`}>{snap.language === 'javascript' ? 'JS' : snap.language === 'python' ? 'Python' : snap.language === 'java' ? 'Java' : 'C#'}</span>
                           <span className="text-[9px] text-slate-400 dark:text-slate-600">{formatDate(snap.createdAt)}</span>
                         </div>
                       </div>

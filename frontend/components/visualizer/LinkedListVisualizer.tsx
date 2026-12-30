@@ -114,8 +114,13 @@ export function buildLinkedListPreview(variables: VariableMap, rootName?: string
 
     for (const [name, value] of Object.entries(variables)) {
       if (value && typeof value === 'object') {
-        const mappedIndex = refToIndex.get(value as object);
-        if (mappedIndex !== undefined) {
+        const record = value as Record<string, unknown>;
+        const mappedIndex =
+          refToIndex.get(value as object) ??
+          (typeof record.__addr === 'string' || typeof record.__addr === 'number'
+            ? addressToIndex.get(String(record.__addr))
+            : undefined);
+        if (mappedIndex !== undefined && !nodes[mappedIndex].pointerNames.includes(name)) {
           nodes[mappedIndex].pointerNames.push(name);
         }
       }

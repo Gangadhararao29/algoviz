@@ -3,7 +3,7 @@ import type { AppLanguage } from '../routes';
 const reads = {
   javascript: /\b(?:prompt|readline)\s*\(/,
   java: /\bSystem\s*\.\s*(?:in\b|console\s*\()/,
-  'c++': /\b(?:w?cin\b|(?:scanf|getchar|fgets|gets|fscanf)\s*\()/,
+  csharp: /\bConsole\s*\.\s*Read(?:Line|Key)?\s*\(/,
   python: /\b(?:input\s*\(|(?:sys\s*\.\s*)?stdin\b)/,
 };
 

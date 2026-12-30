@@ -1,12 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, HelpCircle, Info, Save } from 'lucide-react';
+import { X, Save } from 'lucide-react';
 import { getThemeConfig, ThemeColor } from '../theme/theme';
 
 export interface AppSettings {
   themeColor: 'auto' | 'saffron' | 'blue' | 'crimson' | 'emerald';
   showExplanations: boolean;
-  cppCompiler: 'api' | 'wasm';
   arrayViewType: 'cells' | 'bars';
 }
 
@@ -26,7 +25,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   activeThemeColor,
 }) => {
   const theme = getThemeConfig(activeThemeColor);
-  const [hoveredOption, setHoveredOption] = useState<string | null>(null);
 
   const handleUpdate = <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => {
     onUpdateSettings({
@@ -81,7 +79,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     { val: 'saffron', label: 'Saffron (JS)' },
                     { val: 'crimson', label: 'Crimson (Java)' },
                     { val: 'emerald', label: 'Emerald (Python)' },
-                    { val: 'blue', label: 'Blue (C++)' },
+                    { val: 'blue', label: 'Blue (C#)' },
                   ].map((opt) => (
                     <button
                       key={opt.val}
@@ -130,73 +128,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       {opt.label}
                     </button>
                   ))}
-                </div>
-              </div>
-
-              {/* C++ Compiler Selection with Tooltips */}
-              <div className="flex flex-col gap-2 relative">
-                <div className="flex items-center justify-between">
-                  <label className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500 dark:text-slate-300">
-                    C++ Compiler Strategy
-                  </label>
-                  <HelpCircle
-                    size={12}
-                    className={
-                      activeThemeColor === 'saffron' ? 'text-saffron-500 dark:text-saffron-400' : 'text-blue-500 dark:text-blue-400'
-                    }
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {/* Godbolt API Option */}
-                  <button
-                    onMouseEnter={() => setHoveredOption('api')}
-                    onMouseLeave={() => setHoveredOption(null)}
-                    onClick={() => handleUpdate('cppCompiler', 'api')}
-                    className={`border-[2px] py-2 text-xs font-bold uppercase tracking-wider transition-all active:translate-y-[1px] flex flex-col items-center justify-center ${
-                      settings.cppCompiler === 'api'
-                        ? activeThemeColor === 'saffron'
-                          ? 'bg-saffron-100 border-saffron-500 text-saffron-700 dark:bg-saffron-950/20 dark:text-saffron-400 dark:border-saffron-500'
-                          : 'bg-blue-100 border-blue-500 text-blue-700 dark:bg-blue-950/20 dark:text-blue-400 dark:border-blue-500'
-                        : 'border-slate-300 dark:border-[var(--dark-border-bright)] dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[var(--dark-surface-3)]'
-                    }`}
-                  >
-                    <span>Godbolt API</span>
-                    <span className="text-[7px] font-medium tracking-normal normal-case opacity-60 mt-0.5">Remote GCC (Fast)</span>
-                  </button>
-
-                  {/* Local Wasm Clang Option */}
-                  <button
-                    onMouseEnter={() => setHoveredOption('wasm')}
-                    onMouseLeave={() => setHoveredOption(null)}
-                    onClick={() => handleUpdate('cppCompiler', 'wasm')}
-                    className={`border-[2px] py-2 text-xs font-bold uppercase tracking-wider transition-all active:translate-y-[1px] flex flex-col items-center justify-center ${
-                      settings.cppCompiler === 'wasm'
-                        ? activeThemeColor === 'saffron'
-                          ? 'bg-saffron-100 border-saffron-500 text-saffron-700 dark:bg-saffron-950/20 dark:text-saffron-400 dark:border-saffron-500'
-                          : 'bg-blue-100 border-blue-500 text-blue-700 dark:bg-blue-950/20 dark:text-blue-400 dark:border-blue-500'
-                        : 'border-slate-300 dark:border-[var(--dark-border-bright)] dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[var(--dark-surface-3)]'
-                    }`}
-                  >
-                    <span>Local Wasm Clang</span>
-                    <span className="text-[7px] font-medium tracking-normal normal-case opacity-60 mt-0.5">In-Browser (Offline)</span>
-                  </button>
-                </div>
-
-                {/* Compiler Custom Tooltip Container */}
-                <div className="h-16 relative mt-1 bg-slate-50 dark:bg-[var(--dark-surface-3)] border border-slate-200 dark:border-[var(--dark-border-bright)] p-2.5 flex items-start gap-2 rounded-sm overflow-hidden">
-                  <Info
-                    size={12}
-                    className={`mt-0.5 shrink-0 ${
-                      activeThemeColor === 'saffron' ? 'text-saffron-500 dark:text-saffron-400' : 'text-blue-500 dark:text-blue-400'
-                    }`}
-                  />
-                  <p className="text-[10px] font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {hoveredOption === 'api'
-                      ? 'Godbolt compiles and runs your code with GCC. This requires a connection.'
-                      : hoveredOption === 'wasm'
-                      ? 'Wasm Clang runs locally once downloaded. If it fails to start, AlgoViz can send your code and input to Godbolt.'
-                      : 'Remote runs send code and input to Godbolt. Wasm Clang can run locally with Godbolt as a fallback.'}
-                  </p>
                 </div>
               </div>
             </div>

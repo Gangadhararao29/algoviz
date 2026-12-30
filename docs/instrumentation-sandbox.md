@@ -17,14 +17,14 @@ JavaScript source
   → Visual playback in React
 ```
 
-### Path 2: C++ (local Wasm or remote Godbolt)
+### Path 2: C# (Godbolt .NET 10.0 CoreCLR)
 
 ```
-C++ source
+C# source
   → Tree-sitter AST walk
-  → __trace() injection (source-to-source)
-  → selected compiler runs locally or receives source through the Godbolt API
-  → Parse __TRACE__ JSON blocks from stdout
+  → __AlgoViz.Enter() / __AlgoViz.Step() injection (source-to-source)
+  → compile & run via Godbolt dotnet100csharpcoreclr
+  → Parse __AVC__ JSON lines from stdout
   → Timeline snapshots
   → Visual playback in React
 ```
@@ -67,26 +67,26 @@ The worker keeps the main UI thread responsive and provides:
 - Runtime failures can be converted into structured timeline errors
 - Selected network globals are shadowed in the execution wrapper (`fetch`, `WebSocket`, `XMLHttpRequest`, etc.). This is defense in depth, not a hardened security boundary; do not treat it as a general-purpose secure sandbox for untrusted code.
 
-## C++ Instrumentation
+## C# Instrumentation
 
 ### Source-to-Source Transformation
 
-The C++ instrumenter (`cppInstrumenter.ts`) takes a fundamentally different approach: instead of converting C++ to another language, it keeps the code in C++ and injects tracing calls that produce JSON output to stdout.
+The C# instrumenter (`csharpInstrumenter.ts`) keeps your program in C# and injects tracing calls that emit JSON frames to stdout, appending `csharpTrace.ts` after the user's code so line numbers stay exact.
 
 Key capabilities:
-- **Scope-aware**: Tracks variable declarations across nested scopes, including for-loop iterators
-- **STL serialization**: Converts vectors, maps, stacks, queues, and pairs to JSON strings
-- **Non-destructive**: The instrumented code is still valid C++ that compiles with any standard compiler
+- **Scope-aware**: Tracks locals, parameters, `for`/`foreach` variables, and instance/static fields
+- **.NET serialization**: Converts arrays (including 2D arrays), `List<T>`, `Dictionary<K,V>`, `Stack<T>`, `Queue<T>`, `HashSet<T>`, and user classes/structs to JSON
+- **Non-destructive**: Supports both top-level statements and classic `Main` entry points
 
 ### Trace Protocol
 
-Each `__trace()` call outputs a JSON block wrapped in sentinel markers:
+Each `__AlgoViz.Step()` call outputs a single line prefixed with `__AVC__`:
 
 ```
-__TRACE__{"line": 7, "variables": {"arr": [5, 3, 8], "maxVal": 5}}__TRACE__
+__AVC__[7,["Main"],{"arr":[5,3,8],"maxVal":5},""]
 ```
 
-The executor strips these from stdout and parses them into Timeline entries.
+The executor strips these lines from stdout and parses them into Timeline entries.
 
 ## Timeline Structure
 
@@ -105,7 +105,7 @@ The frontend reconstructs full console history during playback to minimize worke
 AlgoViz defaults to a capped step count (2000 steps) so broken logic does not lock the tab:
 
 - **Web Worker path**: The tracer's `step()` function throws after exceeding the limit
-- **Wasm Clang & Godbolt path**: The execution timeout is handled by the local Wasm timeout or the fetch timeout
+- **Godbolt path (Java & C#)**: Handled by Godbolt's execution timeout and the fetch timeout
 
 In both cases, partial timeline data is preserved so students get diagnostic context.
 
@@ -115,15 +115,12 @@ The sandbox separates several failure modes:
 
 | Error Type | Description |
 |---|---|
-| `transpile` | C++ → JS transformation failed |
-| `instrument` | JS AST instrumentation failed |
+| `instrument` | AST instrumentation failed |
 | `runtime` | Code threw during execution |
 | `timeout` | Step or time limit exceeded |
 | `worker` | Web Worker crashed |
 
-For C++, errors are further categorized:
-- **Engine initialization errors** → Trigger fallback from Wasm Clang to Godbolt API when Wasm was selected
-- **Compiler errors** → Shown directly to the user in the Console Panel
+For C#, compiler errors are formatted with exact source line numbers and displayed directly in the editor. If variable capture hits a compiler edge case (`CS0165`, `CS0177`, or `__AlgoViz.` error), AlgoViz retries once with line-and-stack tracing only.
 
 ## Why This Layer Matters for Learning
 

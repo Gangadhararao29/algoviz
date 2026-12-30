@@ -9,9 +9,32 @@ export interface CellAccess {
 }
 
 const IDENT = /[A-Za-z_$][\w$]*/y;
-const NOT_INDEX = new Set(['Math', 'length', 'size', 'true', 'false', 'null', 'undefined', 'this', 'int', 'auto', 'const', 'let', 'var']);
+const NOT_INDEX = new Set([
+  'Math', 'length', 'Length', 'size', 'Count', 'true', 'false', 'null', 'undefined', 'this',
+  'int', 'auto', 'const', 'let', 'var', 'new', 'out', 'ref', 'in', 'char', 'string', 'double',
+  'long', 'bool', 'object', 'decimal', 'float', 'byte', 'short', 'uint', 'ulong', 'ushort',
+  'sbyte', 'dynamic', 'foreach',
+]);
 
-// Each `name[...][...]` in `text`: the name (as written, `this.heap` or `heap`) and the raw index expressions.
+// Split comma-separated dimensions inside a single `[...]` group (C# `dp[i, j]`), ignoring commas inside nested `()` or `[]`.
+function splitTopLevelCommas(raw: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === '(' || ch === '[') depth++;
+    else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+    else if (ch === ',' && depth === 0) {
+      parts.push(raw.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(raw.slice(start));
+  return parts.map((p) => p.trim()).filter(Boolean);
+}
+
+// Each `name[...][...]` or `name[i, j]` in `text`: the name (as written, `this.heap` or `heap`) and the raw index expressions.
 function findSubscripts(text: string): { name: string; start: number; end: number; indexes: string[] }[] {
   const found: { name: string; start: number; end: number; indexes: string[] }[] = [];
   const pattern = /((?:this\s*(?:\.|->)\s*)?[A-Za-z_$][\w$]*(?:\s*(?:\.|->)\s*[A-Za-z_$][\w$]*)*)\s*\[/g;
@@ -28,7 +51,7 @@ function findSubscripts(text: string): { name: string; start: number; end: numbe
         else if (text[i] === ']' && --depth === 0) break;
       }
       if (i >= text.length) break;
-      indexes.push(text.slice(open + 1, i));
+      indexes.push(...splitTopLevelCommas(text.slice(open + 1, i)));
       i++;
       while (text[i] === ' ') i++;
     }
@@ -125,15 +148,15 @@ function evaluate(expr: string, variables: VariableMap): number | undefined {
       pos++;
       const nums = args as number[];
       const fn = name.slice(5);
-      if (fn === 'floor') return Math.floor(nums[0]);
-      if (fn === 'ceil') return Math.ceil(nums[0]);
-      if (fn === 'abs') return Math.abs(nums[0]);
-      if (fn === 'min') return Math.min(...nums);
-      if (fn === 'max') return Math.max(...nums);
+      if (fn === 'floor' || fn === 'Floor') return Math.floor(nums[0]);
+      if (fn === 'ceil' || fn === 'Ceiling') return Math.ceil(nums[0]);
+      if (fn === 'abs' || fn === 'Abs') return Math.abs(nums[0]);
+      if (fn === 'min' || fn === 'Min') return Math.min(...nums);
+      if (fn === 'max' || fn === 'Max') return Math.max(...nums);
       return undefined;
     }
-    if (name.endsWith('.length') || name.endsWith('.size')) {
-      const owner = lookup(name.replace(/\.(length|size)$/, ''));
+    if (name.endsWith('.length') || name.endsWith('.size') || name.endsWith('.Length') || name.endsWith('.Count')) {
+      const owner = lookup(name.replace(/\.(length|size|Length|Count)$/, ''));
       if (expr[pos] === '(') pos = expr.indexOf(')', pos) + 1;
       return Array.isArray(owner) || typeof owner === 'string' ? owner.length : undefined;
     }

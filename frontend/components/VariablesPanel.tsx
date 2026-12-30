@@ -59,6 +59,7 @@ function safeSerialize(value: unknown, maxDepth: number = 3): string {
     const entries = Object.entries(current as Record<string, unknown>);
     const normalized: Record<string, unknown> = {};
     for (const [key, entryValue] of entries) {
+      if (key.startsWith('__')) continue;
       normalized[key] = normalize(entryValue, depth + 1);
     }
 
@@ -459,7 +460,7 @@ const VariableCard: React.FC<{
       : 'bg-white dark:bg-[var(--dark-surface-2)]';
 
   // ── #2 Object show-more ─────────────────────────────────────────────────
-  const expandedKeys = isExpanded && isObject ? Object.keys(value) : [];
+  const expandedKeys = isExpanded && isObject ? Object.keys(value).filter((k) => !k.startsWith('__')) : [];
   const MAX_VISIBLE_KEYS = 8;
   const [showAllKeys, setShowAllKeys] = useState(false);
   const visibleKeys = showAllKeys ? expandedKeys : expandedKeys.slice(0, MAX_VISIBLE_KEYS);

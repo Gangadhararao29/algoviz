@@ -1,5 +1,5 @@
 import { JS_TEMPLATES } from './templates/jsTemplates';
-import { CPP_TEMPLATES } from './templates/cppTemplates';
+import { CSHARP_TEMPLATES } from './templates/csharpTemplates';
 
 export interface CodeTemplate {
   name: string;
@@ -10,4 +10,4 @@ export interface CodeTemplate {
   code: string;
 }
 
-export { JS_TEMPLATES, CPP_TEMPLATES };
+export { JS_TEMPLATES, CSHARP_TEMPLATES };

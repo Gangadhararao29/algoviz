@@ -21,15 +21,13 @@ import remarkGfm from 'remark-gfm';
 import introMd from '../../docs/introduction.md?raw';
 import setupMd from '../../docs/setup-guide.md?raw';
 import featuresMd from '../../docs/features-and-ui.md?raw';
-import transpilerMd from '../../docs/cpp-engine.md?raw';
+import transpilerMd from '../../docs/csharp-engine.md?raw';
 import sandboxMd from '../../docs/instrumentation-sandbox.md?raw';
 import templateMd from '../../docs/templates-and-palette.md?raw';
 import complexityMd from '../../docs/complexity-analysis.md?raw';
 import bigOCheatSheetMd from '../../docs/big-o-cheat-sheet.md?raw';
 import architectureMd from '../../docs/architecture.md?raw';
-import vscodeExtensionMd from '../../docs/vscode-extension.md?raw';
 import image1 from '../../assets/image-1.png';
-import image2 from '../../assets/image-2.png';
 import image3 from '../../assets/image-3.png';
 import image4 from '../../assets/image-4.png';
 import image5 from '../../assets/image-5.png';
@@ -41,7 +39,7 @@ interface DocsPageProps {
   toggleTheme: (e: React.MouseEvent<HTMLElement>) => void;
   homeHref: string;
   javascriptHref: string;
-  cppHref: string;
+  csharpHref: string;
   javaHref: string;
 }
 
@@ -114,14 +112,14 @@ const docsStructure: DocSection[] = [
       summary:
         'AlgoViz is built around one promise: every step should reveal what the program knows right now, not just what it eventually prints.',
       metrics: [
-        { label: 'Supported Modes', value: 'JS, Java, C++, Python' },
+        { label: 'Supported Modes', value: 'JS, Java, C#, Python' },
         { label: 'Execution Surface', value: 'Browser + Godbolt' },
         { label: 'Teaching Focus', value: 'DSA and recursion' },
       ],
       steps: [
         {
           label: 'Author',
-          detail: 'Choose JavaScript, Java, C++ or Python in the web editor.',
+          detail: 'Choose JavaScript, Java, C# or Python in the web editor.',
           tone: 'amber',
         },
         {
@@ -177,7 +175,7 @@ const docsStructure: DocSection[] = [
       notes: [
         'Because execution happens in a worker, hosting stays simple.',
         'The production output contains static route entry points for home, docs, and visualizer pages.',
-        'Browser-delivered WASM assets handle the parser layer for C++.',
+        'Browser-delivered WASM assets handle the parser layer for C#.',
       ],
     },
   },
@@ -304,64 +302,54 @@ const docsStructure: DocSection[] = [
     },
   },
   {
-    id: 'cpp-engine',
-    title: 'C++ Execution Engine',
+    id: 'csharp-engine',
+    title: 'C# Execution Engine',
     icon: <Terminal size={16} />,
     content: transpilerMd,
     visual: {
-      eyebrow: 'Dual-Engine C++',
-      title: 'Choose remote GCC or local Wasm Clang',
+      eyebrow: '.NET 10.0 CoreCLR',
+      title: 'Compile and trace C# with Tree-sitter and Godbolt',
       summary:
-        'The web editor uses Godbolt by default. Choose Wasm Clang in Settings for local C++ compilation.',
+        'AlgoViz instruments your C# code in the browser using Tree-sitter and runs it on Godbolt with .NET 10.0 CoreCLR.',
       metrics: [
-        { label: 'Primary Engine', value: 'Godbolt (GCC)' },
-        { label: 'Local Engine', value: 'Wasm Clang' },
-        { label: 'STL Support', value: 'vector, map, stack, queue' },
+        { label: 'Compiler', value: '.NET 10.0 CoreCLR' },
+        { label: 'Templates', value: '16 examples' },
+        { label: 'Collections', value: 'List, Dictionary, Stack, Queue' },
       ],
       steps: [
         {
           label: 'Instrument',
-          detail: 'Tree-sitter parses C++ and injects __trace() calls with JSON serialization.',
+          detail: 'Tree-sitter parses C# and injects __AlgoViz.Step() calls with JSON serialization.',
           tone: 'blue',
         },
         {
           label: 'Compile',
           detail:
-            'Instrumented code is sent to Godbolt API for real GCC compilation and execution.',
+            'Instrumented code and standard input are sent to Godbolt API for .NET compilation and execution.',
           tone: 'amber',
         },
         {
           label: 'Parse',
-          detail: 'Extract __TRACE__ JSON blocks from stdout and build the execution timeline.',
+          detail: 'Extract __AVC__ JSON frames from stdout and build the execution timeline.',
           tone: 'emerald',
         },
         {
-          label: 'Fallback',
+          label: 'Retry',
           detail:
-            'If Wasm initialization fails, AlgoViz can send the program to Godbolt.',
+            'If variable capture hits a compiler edge case, AlgoViz retries with line-and-stack tracing.',
           tone: 'slate',
         },
       ],
       notes: [
         'The Godbolt API requires no API keys or credentials — it is fully public and free.',
-        'Compiler errors appear in the editor.',
-        'Local execution requires the Wasm compiler bundle.',
-      ],
-      gallery: [
-        {
-          src: image2,
-          alt: 'C++ Dijkstra in AlgoViz: the adjacency list of [to, weight] pairs drawn as a weighted graph, with dist values under each node and priority queue entries dashed.',
-          caption:
-            'C++ STL containers, pairs, priority queues and your own structs all serialize with real field names, so C++ code gets the same diagrams as JavaScript.',
-          label: 'C++ Dijkstra',
-          tone: 'blue',
-        },
+        'Compiler errors map directly back to your original source lines.',
+        'Top-level statements and classic class Program / Main entry points both work.',
       ],
       pair: {
-        leftLabel: 'C++ Source',
-        leftCode: `vector<int> nums = {5, 3, 8};\nsort(nums.begin(), nums.end());\nint mid = (left + right) / 2;`,
-        rightLabel: 'Instrumented C++ (simplified)',
-        rightCode: `vector<int> nums = {5, 3, 8};\n__trace(1, {{"nums", __to_json(nums)}});\nsort(nums.begin(), nums.end());\n__trace(2, {{"nums", __to_json(nums)}});`,
+        leftLabel: 'C# Source',
+        leftCode: `var nums = new int[] { 5, 3, 8 };\nArray.Sort(nums);\nint mid = (left + right) / 2;`,
+        rightLabel: 'Instrumented C# (simplified)',
+        rightCode: `var nums = new int[] { 5, 3, 8 };\n__AlgoViz.Step(1, "Main", "", ("nums", nums));\nArray.Sort(nums);\n__AlgoViz.Step(2, "Main", "", ("nums", nums));`,
       },
     },
   },
@@ -455,7 +443,7 @@ const docsStructure: DocSection[] = [
       ],
       notes: [
         'Templates reduce blank-page friction when the real goal is understanding execution.',
-        'C++ templates work with Godbolt and local Wasm Clang.',
+        'C# templates compile and run remotely on Godbolt with .NET 10.0 CoreCLR.',
         'The palette makes the visualizer useful for both exploration and demonstration.',
       ],
     },
@@ -469,10 +457,10 @@ const docsStructure: DocSection[] = [
       eyebrow: 'Performance Insight',
       title: 'Live time complexity estimation from source structure and runtime behavior',
       summary:
-        'The Complexity tab estimates Big-O notation using AST analysis for JavaScript and Python and timeline-based heuristics for Java and C++, complete with hotspot heatmaps.',
+        'The Complexity tab estimates Big-O notation using AST analysis for JavaScript and Python and timeline-based heuristics for Java and C#, complete with hotspot heatmaps.',
       metrics: [
         { label: 'JS Analysis', value: 'Acorn AST walk' },
-        { label: 'Java and C++ Analysis', value: 'Timeline heuristic' },
+        { label: 'Java and C# Analysis', value: 'Timeline heuristic' },
         { label: 'Visual Output', value: 'Heatmap + Big-O' },
       ],
       steps: [
@@ -494,7 +482,7 @@ const docsStructure: DocSection[] = [
         },
       ],
       notes: [
-        'Works for JavaScript, Java, C++ and Python — JS and Python use AST analysis, Java and C++ use source and trace heuristics.',
+        'Works for JavaScript, Java, C# and Python — JS and Python use AST analysis, Java and C# use source and trace heuristics.',
         'The hotspot heatmap reveals which lines appear most often in the trace.',
         'Supports O(1), O(log n), O(n), O(n log n), O(n²), O(n³), and O(2^n) detection.',
       ],
@@ -561,7 +549,7 @@ const docsStructure: DocSection[] = [
         },
         {
           label: 'Execute',
-          detail: 'Python, Java, C++ and JavaScript produce compatible execution timelines.',
+          detail: 'Python, Java, C# and JavaScript produce compatible execution timelines.',
           tone: 'blue',
         },
         {
@@ -582,46 +570,6 @@ const docsStructure: DocSection[] = [
       ],
     },
   },
-  {
-    id: 'vscode-extension',
-    title: 'VS Code Extension',
-    icon: <Terminal size={16} />,
-    content: vscodeExtensionMd,
-    visual: {
-      eyebrow: 'IDE Integration',
-      title: 'Run AlgoViz directly inside Visual Studio Code',
-      summary:
-        'The VS Code sidebar follows the active file, highlights each step and displays output beside your editor.',
-      metrics: [
-        { label: 'Network Req', value: 'Optional for C++' },
-        { label: 'Environment', value: 'Webview UI' },
-        { label: 'C++ Engine', value: 'Wasm Clang' },
-      ],
-      steps: [
-        {
-          label: 'Install',
-          detail: 'Download and install directly from the Visual Studio Marketplace or Open VSX.',
-          tone: 'blue',
-        },
-        {
-          label: 'Launch',
-          detail:
-            'Click "AlgoViz: Visualize" from the editor Run menu to instantly load your current file.',
-          tone: 'emerald',
-        },
-        {
-          label: 'Execute',
-          detail: 'Run JavaScript or C++ in the sidebar. Java and Python are available on the web.',
-          tone: 'amber',
-        },
-      ],
-      notes: [
-        'The extension automatically reads your active editor and detects if it is C++ or JS.',
-        'The sidebar defaults to Wasm Clang for C++.',
-        'Java programs run in the web visualizer.',
-      ],
-    },
-  },
 ];
 
 const DocsPage: React.FC<DocsPageProps> = ({
@@ -630,7 +578,7 @@ const DocsPage: React.FC<DocsPageProps> = ({
   toggleTheme,
   homeHref,
   javascriptHref,
-  cppHref,
+  csharpHref,
   javaHref,
 }) => {
   const [activeDoc, setActiveDoc] = useState(docsStructure[0].id);
@@ -738,10 +686,10 @@ const DocsPage: React.FC<DocsPageProps> = ({
                 Open Python Visualizer
               </a>
               <a
-                href={cppHref}
+                href={csharpHref}
                 className="flex w-full items-center justify-center rounded border border-slate-900 bg-blue-50 px-3 py-2 text-[11px] font-bold uppercase tracking-widest text-blue-700 dark:border-slate-700 dark:bg-[var(--dark-surface-3)] dark:text-blue-400"
               >
-                Open C++ Visualizer
+                Open C# Visualizer
               </a>
             </div>
           </div>

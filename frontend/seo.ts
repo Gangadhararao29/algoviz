@@ -19,7 +19,7 @@ export const HOME_FAQ_ITEMS: FaqItem[] = [
   {
     question: 'What is AlgoViz used for?',
     answer:
-      'AlgoViz is an interactive code visualizer and algorithm debugger that helps students, developers, and educators visualize JavaScript, Java, C++ and Python code execution step by step. It renders live variables, call stack frames, supported data-structure diagrams, and console logs.',
+      'AlgoViz is an interactive code visualizer and algorithm debugger that helps students, developers, and educators visualize JavaScript, Java, C# and Python code execution step by step. It renders live variables, call stack frames, supported data-structure diagrams, and console logs.',
   },
   {
     question: 'Can AlgoViz visualize recursion and sorting algorithms?',
@@ -29,7 +29,7 @@ export const HOME_FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Where does each language run?',
     answer:
-      'JavaScript and Python run in browser workers. Java 21 runs on Godbolt. C++ uses Godbolt by default on the web, with a local Wasm Clang option.',
+      'JavaScript and Python run in browser workers. Java 21 and C# (.NET 10.0) run on Godbolt.',
   },
   {
     question: 'Is AlgoViz free to use?',
@@ -51,11 +51,6 @@ export const HOME_FAQ_ITEMS: FaqItem[] = [
     answer:
       'Yes! Click the "Share Link" button in the editor toolbar to encode your current code and language state directly into a shareable URL hash.',
   },
-  {
-    question: 'Is there a VS Code extension for AlgoViz?',
-    answer:
-      'Yes, the AlgoViz VS Code extension allows developers to launch code visualization sessions directly inside Visual Studio Code.',
-  },
 ];
 
 function buildAbsoluteUrl(origin: string, path: string): string {
@@ -76,11 +71,11 @@ function getEditorLabels(language: AppLanguage): {
     description: 'Run Java 21 on Godbolt and step through arrays, collections, recursion, stack frames and standard input.',
   };
 
-  if (language === 'c++') {
+  if (language === 'csharp') {
     return {
-      title: 'C++ Code Visualizer | AlgoViz',
+      title: 'C# Code Visualizer | AlgoViz',
       description:
-        'Compile and step through C++ code in your browser with WebAssembly. Inspect variables, recursion, vectors, linked lists, trees, and algorithm execution.',
+        'Run C# (.NET 10.0) on Godbolt and step through arrays, lists, dictionaries, linked lists, trees, recursion, and algorithm execution.',
     };
   }
 
@@ -92,7 +87,7 @@ function getEditorLabels(language: AppLanguage): {
 }
 
 export function getSeoConfig(origin: string, page: AppPage, language: AppLanguage): SeoConfig {
-  const baseOrigin = origin.includes('localhost') || origin.includes('127.0.0.1') ? origin : 'https://algoviz.somyacodes.in';
+  const baseOrigin = origin;
   const imageUrl = buildAbsoluteUrl(baseOrigin, '/og-image-v2.png');
   const robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
@@ -100,7 +95,7 @@ export function getSeoConfig(origin: string, page: AppPage, language: AppLanguag
     const canonicalUrl = buildAbsoluteUrl(baseOrigin, ROUTES.docs);
     const title = 'AlgoViz Documentation | How the Code Visualizer Works';
     const description =
-      'Learn how to use AlgoViz to step through JavaScript, Java, C++ and Python programs, inspect runtime state, and visualize common data structures and algorithms.';
+      'Learn how to use AlgoViz to step through JavaScript, Java, C# and Python programs, inspect runtime state, and visualize common data structures and algorithms.';
 
     return {
       title,
@@ -116,16 +111,16 @@ export function getSeoConfig(origin: string, page: AppPage, language: AppLanguag
           '@id': `${canonicalUrl}#documentation`,
           name: 'AlgoViz Technical Documentation',
           url: canonicalUrl,
-          headline: 'How AlgoViz Visualizes JavaScript, Java, C++ & Python Algorithms in Real Time',
+          headline: 'How AlgoViz Visualizes JavaScript, Java, C# & Python Algorithms in Real Time',
           description,
           author: {
             '@type': 'Person',
-            name: 'Somyajeet',
-            url: 'https://github.com/somyacodes07'
+            name: 'Gangadhararao29',
+            url: 'https://github.com/Gangadhararao29'
           },
           about: [
             'JavaScript code visualization',
-            'C++ algorithm visualization',
+            'C# algorithm visualization',
             'Execution tracing',
             'Tree-sitter transpilation',
             'Educational debugging',
@@ -169,7 +164,7 @@ export function getSeoConfig(origin: string, page: AppPage, language: AppLanguag
           '@context': 'https://schema.org',
           '@type': 'SoftwareApplication',
           '@id': `${canonicalUrl}#application`,
-          name: `AlgoViz ${language === 'python' ? 'Python' : language === 'java' ? 'Java' : language === 'c++' ? 'C++' : 'JavaScript'} Visualizer Workbench`,
+          name: `AlgoViz ${language === 'python' ? 'Python' : language === 'java' ? 'Java' : language === 'csharp' ? 'C#' : 'JavaScript'} Visualizer Workbench`,
           applicationCategory: 'EducationalApplication',
           operatingSystem: 'Web',
           offers: {
@@ -202,7 +197,7 @@ export function getSeoConfig(origin: string, page: AppPage, language: AppLanguag
             {
               '@type': 'ListItem',
               position: 2,
-              name: language === 'python' ? 'Python Visualizer' : language === 'java' ? 'Java Visualizer' : language === 'c++' ? 'C++ Visualizer' : 'JavaScript Visualizer',
+              name: language === 'python' ? 'Python Visualizer' : language === 'java' ? 'Java Visualizer' : language === 'csharp' ? 'C# Visualizer' : 'JavaScript Visualizer',
               item: canonicalUrl,
             },
           ],
@@ -212,9 +207,9 @@ export function getSeoConfig(origin: string, page: AppPage, language: AppLanguag
   }
 
   const canonicalUrl = buildAbsoluteUrl(baseOrigin, ROUTES.home);
-  const title = 'AlgoViz | JavaScript, Java, C++ & Python Code Visualizer for Learning Algorithms';
+  const title = 'AlgoViz | JavaScript, Java, C# & Python Code Visualizer for Learning Algorithms';
   const description =
-    'Step through JavaScript, Java, C++ and Python code in your browser. Inspect variables and call stacks, and visualize arrays, trees, linked lists, graphs, and algorithms.';
+    'Step through JavaScript, Java, C# and Python code in your browser. Inspect variables and call stacks, and visualize arrays, trees, linked lists, graphs, and algorithms.';
 
   return {
     title,
@@ -235,7 +230,7 @@ export function getSeoConfig(origin: string, page: AppPage, language: AppLanguag
       {
         '@context': 'https://schema.org',
         '@type': 'SoftwareApplication',
-        name: 'AlgoViz JavaScript, Java, C++ and Python Code Visualizer',
+        name: 'AlgoViz JavaScript, Java, C# and Python Code Visualizer',
         applicationCategory: 'EducationalApplication',
         applicationSubCategory: 'Code Visualizer',
         operatingSystem: 'Web browser',
@@ -246,9 +241,9 @@ export function getSeoConfig(origin: string, page: AppPage, language: AppLanguag
         },
         url: canonicalUrl,
         image: imageUrl,
-        sameAs: ['https://github.com/somyacodes07/algoviz'],
+        sameAs: ['https://github.com/Gangadhararao29/algoviz'],
         featureList: [
-          'Step-by-step execution debugger for JavaScript, Java, C++ and Python',
+          'Step-by-step execution debugger for JavaScript, Java, C# and Python',
           'Interactive Binary Search Tree (BST) visualizer',
           'Linked List visualizer with cycle detection',
           'Recursion call stack frames inspector',
@@ -256,7 +251,7 @@ export function getSeoConfig(origin: string, page: AppPage, language: AppLanguag
           'Sorting algorithm visualizers (Bubble, Selection, Insertion, Merge, Quick Sort)',
           'Graph pathfinding visualizers (DFS, BFS, Dijkstra)',
           'Pattern-based time-complexity estimates and line hit counts',
-          'In-browser C++ compilation via WebAssembly Clang'
+          'C# (.NET 10.0 CoreCLR) execution via Godbolt'
         ],
         description,
       },
@@ -293,8 +288,8 @@ export function getSeoConfig(origin: string, page: AppPage, language: AppLanguag
           {
             '@type': 'ListItem',
             position: 3,
-            name: 'C++ Visualizer',
-            item: buildAbsoluteUrl(baseOrigin, ROUTES.visualizerCpp),
+            name: 'C# Visualizer',
+            item: buildAbsoluteUrl(baseOrigin, ROUTES.visualizerCsharp),
           },
           {
             '@type': 'ListItem',

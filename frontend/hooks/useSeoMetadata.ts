@@ -51,7 +51,7 @@ export function useSeoMetadata(config: SeoConfig) {
     upsertMetaByName('robots', config.robots);
     upsertMetaByName('googlebot', config.robots);
     upsertMetaByName('bingbot', config.robots);
-    upsertMetaByName('author', 'Somyajeet');
+    upsertMetaByName('author', 'Gangadhararao29');
     upsertMetaByName('publisher', 'AlgoViz');
     upsertMetaByName('application-name', 'AlgoViz');
     upsertMetaByName('apple-mobile-web-app-title', 'AlgoViz');
@@ -69,7 +69,7 @@ export function useSeoMetadata(config: SeoConfig) {
     upsertMetaByProperty('og:image:width', '1200');
     upsertMetaByProperty('og:image:height', '630');
     upsertMetaByProperty('og:image:type', 'image/png');
-    upsertMetaByProperty('og:image:alt', 'AlgoViz: see how your code really works. A fibonacci(6) call tree running step by step, for JavaScript, Java, C++ and Python.');
+    upsertMetaByProperty('og:image:alt', 'AlgoViz: see how your code really works. A fibonacci(6) call tree running step by step, for JavaScript, Java, C# and Python.');
     upsertMetaByProperty('og:site_name', 'AlgoViz');
     upsertMetaByProperty('og:locale', 'en_US');
 
@@ -77,7 +77,7 @@ export function useSeoMetadata(config: SeoConfig) {
     upsertMetaByName('twitter:title', config.title);
     upsertMetaByName('twitter:description', config.description);
     upsertMetaByName('twitter:image', config.imageUrl);
-    upsertMetaByName('twitter:image:alt', 'AlgoViz: see how your code really works. A fibonacci(6) call tree running step by step, for JavaScript, Java, C++ and Python.');
+    upsertMetaByName('twitter:image:alt', 'AlgoViz: see how your code really works. A fibonacci(6) call tree running step by step, for JavaScript, Java, C# and Python.');
     upsertLink('canonical', config.canonicalUrl);
     upsertLink('manifest', '/site.webmanifest');
 

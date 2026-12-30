@@ -14,7 +14,7 @@ body:
     attributes:
       label: Example code
       description: A program where this would help, if you have one.
-      render: cpp
+      render: csharp
   - type: dropdown
     id: where
     attributes:

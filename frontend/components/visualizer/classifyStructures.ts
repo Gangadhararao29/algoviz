@@ -13,7 +13,7 @@ export interface DetectedStructure {
   value: unknown;
   // Heaps: true when the values satisfy the min-heap order better than the max-heap order.
   isMinHeap?: boolean;
-  // Queues that are really priority queues (named pq / heap, or C++ priority_queue).
+  // Queues that are really priority queues (named pq / heap, or PriorityQueue).
   isPriority?: boolean;
 }
 
@@ -42,18 +42,25 @@ export function readCodeHints(code = ''): CodeHints {
   const indexed = new Set<string>();
   const declared = new Map<string, 'stack' | 'queue' | 'priority' | 'map'>();
 
-  for (const match of code.matchAll(new RegExp(`${IDENT}\\s*\\.\\s*(push_back|push_front|pop_back|pop_front|push|pop|shift|unshift|top|front|emplace)\\s*\\(`, 'g'))) {
+  for (const match of code.matchAll(new RegExp(`${IDENT}\\s*\\.\\s*(push_back|push_front|pop_back|pop_front|push|pop|shift|unshift|top|front|emplace|Push|Pop|Enqueue|Dequeue|Add)\\s*\\(`, 'g'))) {
     const [, name, method] = match;
-    if (method === 'pop' || method === 'pop_back' || method === 'top') popped.add(name);
-    if (method === 'shift' || method === 'pop_front' || method === 'front') shifted.add(name);
-    if (method.startsWith('push') || method === 'unshift' || method === 'emplace') pushed.add(name);
+    if (method === 'pop' || method === 'pop_back' || method === 'top' || method === 'Pop') popped.add(name);
+    if (method === 'shift' || method === 'pop_front' || method === 'front' || method === 'Dequeue') shifted.add(name);
+    if (method.startsWith('push') || method === 'unshift' || method === 'emplace' || method === 'Push' || method === 'Enqueue' || method === 'Add') pushed.add(name);
   }
   for (const match of code.matchAll(new RegExp(`${IDENT}\\s*(?:\\[|\\.charAt\\(|\\.at\\(|\\.substring\\(|\\.slice\\()`, 'g'))) {
     indexed.add(match[1]);
   }
-  // C++ declarations name the container outright.
-  // Template arguments can nest (priority_queue<pair<int,int>, vector<...>, greater<...>>), so match brackets by hand.
-  for (const match of code.matchAll(/\b(?:std::)?(stack|queue|deque|priority_queue|unordered_map|map)\s*</g)) {
+  const mapDeclaredKind = (type: string): 'stack' | 'queue' | 'priority' | 'map' => {
+    const lower = type.toLowerCase();
+    if (lower === 'stack') return 'stack';
+    if (lower === 'priority_queue' || lower === 'priorityqueue') return 'priority';
+    if (lower.endsWith('map') || lower.endsWith('dictionary') || lower === 'sortedlist') return 'map';
+    return 'queue';
+  };
+  // Generic declarations where the type precedes the variable name (C#, Java).
+  // Template arguments can nest (Dictionary<string, List<int>>), so match brackets by hand.
+  for (const match of code.matchAll(/\b(?:System\.Collections\.Generic\.|java\.util\.)?(Stack|Queue|PriorityQueue|Deque|ArrayDeque|Dictionary|SortedDictionary|SortedList|HashMap|TreeMap|LinkedHashMap|stack|queue|deque|priority_queue|unordered_map|map)\s*</g)) {
     let depth = 0;
     let i = (match.index ?? 0) + match[0].length - 1;
     for (; i < code.length; i++) {
@@ -61,8 +68,11 @@ export function readCodeHints(code = ''): CodeHints {
       else if (code[i] === '>' && --depth === 0) break;
     }
     const name = code.slice(i + 1).match(/^\s*&?\s*([A-Za-z_]\w*)/)?.[1];
-    const type = match[1];
-    if (name) declared.set(name, type === 'stack' ? 'stack' : type === 'priority_queue' ? 'priority' : type.endsWith('map') ? 'map' : 'queue');
+    if (name && name !== 'new') declared.set(name, mapDeclaredKind(match[1]));
+  }
+  // C# `var s = new Stack<char>();` and `s = new Queue<int>();` declarations.
+  for (const match of code.matchAll(/\b([A-Za-z_]\w*)\s*=\s*new\s+(?:System\.Collections\.Generic\.)?(Stack|Queue|PriorityQueue|Dictionary|SortedDictionary|SortedList)\s*</g)) {
+    declared.set(match[1], mapDeclaredKind(match[2]));
   }
 
   return {
@@ -70,7 +80,7 @@ export function readCodeHints(code = ''): CodeHints {
     shifted,
     pushed,
     indexed,
-    heapOps: /heapify|sift_?(up|down)|bubble_?(up|down)|sink_?down|\bswim\b|percolate|priority_queue|min_?heap|max_?heap/i.test(code),
+    heapOps: /heapify|sift_?(up|down)|bubble_?(up|down)|sink_?down|\bswim\b|percolate|priority_?queue|min_?heap|max_?heap/i.test(code),
     declared,
   };
 }
@@ -89,7 +99,7 @@ export function isTreeNode(value: unknown): value is Record<string, unknown> {
   return isPlainObject(children) && Object.values(children).every(isPlainObject);
 }
 
-// Nodes reachable from a tree or list root. C++ nodes arrive as copies, so they are keyed by address.
+// Nodes reachable from a tree or list root. Serialized nodes (C#/Java) arrive as copies, so they are keyed by address.
 function reachable(value: unknown): Set<unknown> {
   const seen = new Set<unknown>();
   const keys = new Set<unknown>();

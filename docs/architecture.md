@@ -9,7 +9,7 @@ Web editor → useExecutionEngine → executeCode
   JavaScript → Acorn → Web Worker
   Python     → Pyodide → sys.settrace in a Web Worker
   Java       → Lezer → Godbolt OpenJDK 21
-  C++        → Tree-sitter → Godbolt GCC or Wasm Clang
+  C#         → Tree-sitter → Godbolt .NET 10.0 CoreCLR
 All paths → timeline + complexity analysis → state diff → playback and diagrams
 ```
 
@@ -25,36 +25,28 @@ The workspace panel selector can display diagrams, variables, the call stack, or
 
 The central entry point for all code execution. Routes based on language:
 
-- **C++**: Uses the configured compiler strategy. The default is Godbolt; choosing Wasm runs locally and falls back to Godbolt if the local engine fails to initialize.
+- **C#**: `csharpExecutor.ts` uses `csharpInstrumenter.ts` and `csharpTrace.ts` to inject trace probes, sends source and stdin to Godbolt (`dotnet100csharpcoreclr`) and parses `__AVC__` records.
 - **Python** runs in a disposable worker. Vite serves the Pyodide runtime at `/python-runtime/`. The worker returns snapshots and Python AST hints.
 - **Java**: `javaExecutor.ts` uses `javaInstrumenter.ts` and `javaTrace.ts` to insert probes, sends source and stdin to Godbolt and parses `__AVJ__` records. The web app loads this path on demand.
 - **JavaScript**: Always uses Web Worker with Acorn instrumentation
 
-### Wasm Clang Engine (`wasmClangEngine.ts`)
+### C# Executor (`csharpExecutor.ts`)
 
-Handles the local C++ pipeline when selected:
+Handles the C# → Godbolt API pipeline:
 
-1. Instruments C++ with `CppInstrumenter`
-2. Compiles to WebAssembly directly in the browser
-3. Executes and parses `__TRACE__` blocks from stdout
+1. Instruments C# with `instrumentCSharp`
+2. POSTs to `https://godbolt.org/api/compiler/dotnet100csharpcoreclr/compile`
+3. Parses `__AVC__` JSON lines from stdout
+4. Retries once without variable capture if capture causes a compiler error
+5. Returns categorized errors (network vs. compiler)
 
-### Godbolt Executor (`wandboxExecutor.ts`)
+### C# Instrumenter (`csharpInstrumenter.ts`)
 
-Handles the C++ → Godbolt API pipeline:
+Source-to-source transformation that keeps C# valid while adding trace output:
 
-1. Instruments C++ with `CppInstrumenter`
-2. POSTs to `https://godbolt.org/api/compiler/g132/compile`
-3. Parses `__TRACE__` blocks from stdout
-4. Returns categorized errors (network vs. compiler)
-
-### C++ Instrumenter (`cppInstrumenter.ts`)
-
-Source-to-source transformation that keeps C++ valid while adding trace output:
-
-- Uses Tree-sitter for AST parsing
-- Injects `__trace(line, {vars...})` after statements
-- Tracks variable scope (including for-loop iterators)
-- Prepends a helper header with `__to_json()` serialization for STL types
+- Uses Tree-sitter (`tree-sitter-csharp.wasm`) for AST parsing
+- Injects `__AlgoViz.Enter()` frame guards and `__AlgoViz.Step(line, method, entry, ...)` calls
+- Appends `csharpTrace.ts` helper runtime using `global::System.*` so line numbers never shift
 
 ### Web Worker (`executor.worker.ts`)
 
@@ -71,16 +63,16 @@ Worker execution environment for JavaScript:
 Dual-mode complexity estimation:
 
 - **JS mode**: Acorn AST walk detects loops, recursion, sort calls
-- **Java and C++ mode**: Timeline heuristic infers complexity from hit patterns
+- **Java and C# mode**: Timeline heuristic infers complexity from hit patterns
 - Both modes produce the same `ComplexityAnalysis` data structure
 
 ### Tree-sitter Parser (`parser.ts`)
 
-Singleton WASM parser for C++ grammar:
+Singleton WASM parser for the C# grammar:
 
-- Lazy initialization with `initParser()` 
+- Lazy initialization with `initParser()`
 - Browser compatibility polyfill for `process.versions`
-- Used by the C++ instrumenter for both compiler strategies
+- Used by the C# instrumenter
 
 ## Data Flow
 
@@ -112,7 +104,7 @@ The worker stores console output **incrementally** (delta per step). The fronten
 | `timeout` | Exceeded step/time limit | Shows timeout message |
 | `worker` | Web Worker crashed | Shows crash message |
 | `networkError` | Godbolt unreachable | Displays a connection error |
-| `compilerError` | Java, Clang or GCC compilation failed | Shows compiler diagnostics |
+| `compilerError` | Java or C# compilation failed | Shows compiler diagnostics |
 
 ## Build & Deployment
 
