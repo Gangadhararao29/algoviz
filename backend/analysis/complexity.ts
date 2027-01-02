@@ -71,7 +71,7 @@ function getFunctionName(node: AstNode, parent?: AstNode): string | null {
   return null;
 }
 
-function isNumericLiteral(node: AstNode | null | undefined): boolean {
+function isNumericLiteral(node: AstNode | null | undefined): node is AstNode {
   return !!node && node.type === 'Literal' && typeof node.value === 'number';
 }
 

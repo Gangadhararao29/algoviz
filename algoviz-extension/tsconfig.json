@@ -1,15 +1,15 @@
 {
   "compilerOptions": {
-    "module": "Node16",
+    "module": "ESNext",
     "target": "ES2022",
     "outDir": "out",
     "lib": [
       "ES2022"
     ],
     "sourceMap": true,
-    "rootDir": "src",
     "strict": true,
-    "moduleResolution": "Node16",
+    "moduleResolution": "bundler",
+    "noEmit": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
