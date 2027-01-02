@@ -47,11 +47,14 @@ export const executeCode = async (
     result = await executeInWorker(userCode, language, config, timeoutMs);
   }
 
-  if (executionCache.size >= MAX_CACHE_SIZE) {
-    const firstKey = executionCache.keys().next().value;
-    executionCache.delete(firstKey);
+  // Save successful results to cache so transient outages or timeouts can be retried
+  if (!result.errorType && !result.timeline.at(-1)?.isError) {
+    if (executionCache.size >= MAX_CACHE_SIZE) {
+      const firstKey = executionCache.keys().next().value;
+      if (firstKey !== undefined) executionCache.delete(firstKey);
+    }
+    executionCache.set(cacheKey, result);
   }
-  executionCache.set(cacheKey, result);
 
   return result;
 };

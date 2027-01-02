@@ -254,10 +254,10 @@ export function processTimelineDiffEngine(rawTimeline: Timeline): OptimizedTimel
     const optimizedVars = applyStructuralSharing(rawStep.variables || {}, prevStepVars);
 
     // Track reuse statistics
-    for (const val of Object.values(optimizedVars)) {
+    for (const [key, val] of Object.entries(optimizedVars)) {
       if (val !== null && typeof val === 'object') {
         totalCount++;
-        if (prevStepVars && prevStepVars[val as any] === val) {
+        if (prevStepVars && prevStepVars[key] === val) {
           reusedCount++;
         }
       }

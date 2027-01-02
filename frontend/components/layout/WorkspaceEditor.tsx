@@ -153,7 +153,7 @@ const WorkspaceEditor: React.FC<WorkspaceEditorProps> = ({
             {!executionError.startsWith('Line ') && <strong>{validLine ? 'Line ' + validLine : 'Run failed'}</strong>}
             <pre className="mt-1 whitespace-pre font-mono">{executionError}</pre>
           </div>
-          <button type="button" title="Dismiss error" onClick={onClearError}><X size={16}/></button>
+          <button type="button" title="Dismiss error" aria-label="Dismiss error" onClick={onClearError}><X size={16}/></button>
         </div>
       )}
 
@@ -171,6 +171,7 @@ const WorkspaceEditor: React.FC<WorkspaceEditorProps> = ({
           themeColor={accent}
           breakpoints={breakpoints}
           onToggleBreakpoint={onToggleBreakpoint}
+          onRun={() => void onRun()}
         />
 
       </div>
