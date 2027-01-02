@@ -12,6 +12,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Centered the landing navigation and added circular language transitions with reduced-motion support.
 - Added Java 21 to the web visualizer with a crimson theme, standard input, 20 examples, and replay of variables, console output and stack frames. Java runs on Godbolt. See the [Java guide](docs/java-engine.md).
 
+## 2027-01 — v2.4.0
+
+### Added
+- **C# replaces C++** across the web app (Tree-sitter + remote `.NET 10.0 CoreCLR` on Godbolt) and VS Code extension (offline local `.NET SDK` in isolated temp directories).
+- **Stack & Heap** and **Before/After State Compare** panels in the visualizer (`StackHeapPanel`, `StateComparePanel`, `stateInspection.ts`).
+- **Observed metrics, step bookmarks, and JSON trace export** (`BookmarksExportPanel`, `executionMetrics.ts`).
+- **Shared execution engine contract & trace fixtures** (`executionEngine.ts`, `tests/trace-fixtures/`, `scripts/check-fixtures.mts`, `scripts/check-core.mts`).
+- **VS Code extension `2.4.0`:** offline C# execution via local `.NET SDK`, `QueueView` and `TableView` visualizers, `Console.ReadLine()` input detection, and C# demo samples.
+
+### Changed
+- Added `typecheck`, `test:core`, `test:fixtures`, and `test:csharp-ext` scripts and wired them (plus extension typecheck/compile/webview builds) into CI.
+- Improved accessibility with `aria-label` attributes on icon-only toolbar buttons and pointer/touch + ARIA keyboard scrubbing in `Controls.tsx`.
+- Removed unused `ErrorPopup` and `AnnotationOverlay` components.
+
+### Fixed
+- Hardened the web C# instrumenter (unique `__avfN` frame variable names, same-line probe dedup, single-statement `lock`/`using` body handling) and updated C# documentation examples.
+- Avoided caching failed or erroring runs in `executor.ts`.
+- Keyed structural-sharing stats by variable name instead of value in `timelineStateEngine.ts`.
+- Used `React.useId` for sparkline SVG gradient IDs in `VariablesPanel.tsx`.
+- Passed `onRun` and breakpoint callbacks via refs instead of DOM queries in `CodeEditor.tsx`.
+- Fixed `algoviz-extension/tsconfig.json` and `isNumericLiteral` type guard for clean strict typechecking.
+
 ## 2026-11 — VS Code extension 2.x
 
 ### Added

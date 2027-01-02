@@ -2,6 +2,21 @@
 
 All notable changes to the **AlgoViz** VS Code extension will be documented in this file.
 
+## [2.4.0] — 2027-01-02
+
+### ✨ New
+- **C# replaces C++.** Open any `.cs` file and step through it right inside VS Code alongside JavaScript/TypeScript.
+- **Offline C# execution via local .NET SDK.** Each run creates and cleans up an isolated temporary project directory — no internet required. *(Note: local execution runs as your user account without OS sandboxing; only run code you trust.)*
+- **Queue and table visualizers.** Added `QueueView` (with front/back markers), `TableView` (for `List<Edge>`, DTO/struct arrays with changed-cell highlights), and C# badge styling (`.avz-lang-cs`).
+- **Top-level statement support & framework diagnostics.** Detects `Console.ReadLine()` / `ReadKey()` / `Read()`, parses Roslyn/MSBuild diagnostics cleanly, and surfaces tracer errors.
+
+### 🐛 Fixes & Improvements
+- Hardened the C# instrumenter and added `scripts/check-extension-csharp.mts`.
+- Removed the obsolete `algoviz.cppCompiler` setting and Wasm Clang/GCC references.
+- Updated `reportIssue` link to `https://github.com/Gangadhararao29/algoviz/issues/new/choose`.
+- Updated `tsconfig.json` (`ESNext`/`bundler`/`noEmit`) so shared root imports typecheck cleanly.
+- Updated demo samples to C# (`BubbleSort.cs`, `QueueDemo.cs`, `BstDemo.cs`).
+
 ## [2.3.0] — 2026-11-24
 
 ### ✨ New
