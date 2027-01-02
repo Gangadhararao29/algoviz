@@ -113,6 +113,48 @@ npm run dev
 
 Then open `http://localhost:3000`.
 
+**Checks and tests:**
+
+```bash
+npm run lint           # ESLint check
+npm run typecheck      # TypeScript check (web app & backend)
+npm run test:core      # Unit checks for timeline diffing, trace parsing, complexity & input detection
+npm run test:fixtures  # Shared execution contract & trace fixture checks
+npm run build          # Production build to dist/
+```
+
+Language tracer checks (run in CI):
+
+```bash
+npx tsx scripts/check-python-tracer.mts  # Pyodide runtime
+npx tsx scripts/check-java-tracer.mts    # Requires JDK 21 (javac/java)
+npx tsx scripts/check-csharp-tracer.mts  # Web Tree-sitter C# instrumenter check
+npm run test:csharp-ext                  # Offline VS Code extension C# tracer (requires .NET SDK)
+```
+
+### Project structure
+
+```text
+algoviz/
+├── App.tsx                       # App shell, routing, state & split-pane workbench
+├── backend/
+│   ├── analysis/complexity.ts    # AST/heuristic Big-O time & space estimator
+│   ├── sandbox/runtime/          # JS worker, Pyodide, Java Godbolt, C# Godbolt, executionEngine contract
+│   ├── sandbox/transpiler/       # Tree-sitter C# & Lezer Java instrumenters
+│   └── tracer/instrumenter.ts    # Acorn JavaScript instrumenter
+├── frontend/
+│   ├── components/               # Editor, controls, panels, modals, landing page
+│   │   ├── layout/               # WorkspaceHeader, WorkspaceEditor, WorkspaceVisualizer, LanguagePicker
+│   │   └── visualizer/           # Structure classifier, code access parser & SVG/DOM diagrams
+│   ├── hooks/                    # Execution engine, snapshots, annotations, SEO metadata
+│   ├── templates/                # Built-in algorithm examples for JS, Java, C#, Python
+│   └── utils/                    # Timeline diff engine, call tree builder, state inspection, metrics, stdin detection
+├── tests/trace-fixtures/         # Shared execution trace fixtures and schema assertions
+├── scripts/                      # CI verification scripts (core utils, fixtures, Python/Java/C# tracers)
+├── algoviz-extension/            # VS Code extension (esbuild + Vite webview + offline local dotnet C#)
+└── docs/                         # In-depth user and architecture documentation
+```
+
 ## How it works
 
 ```mermaid

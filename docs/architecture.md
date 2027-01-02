@@ -30,6 +30,8 @@ The central entry point for all code execution. Routes based on language:
 - **Java**: `javaExecutor.ts` uses `javaInstrumenter.ts` and `javaTrace.ts` to insert probes, sends source and stdin to Godbolt and parses `__AVJ__` records. The web app loads this path on demand.
 - **JavaScript**: Always uses Web Worker with Acorn instrumentation
 
+Results are kept in a small LRU-like in-memory cache (`MAX_CACHE_SIZE = 15`). Only successful runs are cached so transient network outages, compiler errors, or timeouts can be retried immediately.
+
 ### C# Executor (`csharpExecutor.ts`)
 
 Handles the C# → Godbolt API pipeline:
@@ -109,6 +111,11 @@ The worker stores console output **incrementally** (delta per step). The fronten
 ## Build & Deployment
 
 - **Dev**: `npm run dev` — Vite dev server with HMR
+- **Lint**: `npm run lint` — ESLint check across the web app, backend, and scripts
+- **Type check**: `npm run typecheck` (`tsc --noEmit`) — TypeScript validation for the web app and backend (`algoviz-extension` is excluded and checked with its own `tsconfig.json`)
+- **Core unit checks**: `npm run test:core` — verifies timeline structural sharing & swap detection, C# trace parsing, JS complexity analysis, and stdin detection
+- **Tracer & fixture checks**: `scripts/check-python-tracer.mts`, `scripts/check-java-tracer.mts`, `scripts/check-csharp-tracer.mts`, `npm run test:csharp-ext`, and `npm run test:fixtures`
 - **Build**: `npm run build` — Static site generation
 - **Preview**: `npm run preview` — Local production preview
-- **Type check**: `npx tsc --noEmit` — TypeScript validation without emit
+
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, `test:core`, the website build, the language tracer checks, fixture checks, and the VS Code extension build on every push and pull request.
