@@ -13,6 +13,9 @@ import {
 import CallTreePanel from '../CallTreePanel';
 import VariablesPanel from '../VariablesPanel';
 import CallStackPanel from '../CallStackPanel';
+import StackHeapPanel from '../StackHeapPanel';
+import StateComparePanel from '../StateComparePanel';
+import BookmarksExportPanel from '../BookmarksExportPanel';
 import PerformancePanel from '../PerformancePanel';
 import ConsolePanel from '../ConsolePanel';
 import StructureVisualizer, { PlayerControlsProps } from '../StructureVisualizer';
@@ -20,8 +23,9 @@ import { ThemeColor } from '../../theme/theme';
 import { ExecutionStep, Timeline, ComplexityAnalysis } from '../../../types';
 import { AppSettings } from '../SettingsModal';
 import { describeStep, valuesEqual } from '../../utils/describeStep';
+import type { TimelineBookmark } from '../../utils/executionMetrics';
 
-type WorkspacePanel = 'variables' | 'stack' | 'performance' | 'diagrams' | 'calls';
+export type WorkspacePanel = 'variables' | 'stack' | 'heap' | 'compare' | 'bookmarks' | 'performance' | 'diagrams' | 'calls';
 
 interface WorkspaceVisualizerProps {
   activeTab: WorkspacePanel;
@@ -58,6 +62,7 @@ const WorkspaceVisualizer: React.FC<WorkspaceVisualizerProps> = ({
 }) => {
   const [hasStructure, setHasStructure] = useState(false);
   const [pinnedVars, setPinnedVars] = useState<Set<string>>(new Set());
+  const [bookmarks, setBookmarks] = useState<TimelineBookmark[]>([]);
   const [panelMenuOpen, setPanelMenuOpen] = useState(false);
   const panelMenuRef = useRef<HTMLDivElement>(null);
   const panelMenuButtonRef = useRef<HTMLButtonElement>(null);
@@ -72,6 +77,32 @@ const WorkspaceVisualizer: React.FC<WorkspaceVisualizerProps> = ({
       else next.add(name);
       return next;
     });
+  }, []);
+
+  const handleAddBookmark = useCallback(
+    (note: string) => {
+      const step = timeline[currentStepIndex];
+      if (!step) return;
+      setBookmarks((prev) => [
+        ...prev.filter((b) => b.stepIndex !== currentStepIndex),
+        {
+          id: `${currentStepIndex}-${Date.now()}`,
+          stepIndex: currentStepIndex,
+          line: step.line,
+          note,
+          createdAt: new Date().toISOString(),
+        },
+      ].sort((a, b) => a.stepIndex - b.stepIndex));
+    },
+    [timeline, currentStepIndex],
+  );
+
+  const handleRemoveBookmark = useCallback((id: string) => {
+    setBookmarks((prev) => prev.filter((b) => b.id !== id));
+  }, []);
+
+  const handleClearBookmarks = useCallback(() => {
+    setBookmarks([]);
   }, []);
 
   const previousStep = timeline[currentStepIndex - 1];
@@ -92,6 +123,9 @@ const WorkspaceVisualizer: React.FC<WorkspaceVisualizerProps> = ({
     { id: 'diagrams', label: 'Visualization' },
     { id: 'variables', label: 'Variables' },
     { id: 'stack', label: 'Call stack' },
+    { id: 'heap', label: 'Stack & Heap' },
+    { id: 'compare', label: 'State diff' },
+    { id: 'bookmarks', label: 'Stats & Export' },
     { id: 'calls', label: 'Call tree' },
     { id: 'performance', label: 'Complexity' },
   ];
@@ -249,6 +283,22 @@ const WorkspaceVisualizer: React.FC<WorkspaceVisualizerProps> = ({
           onSeekStep?.(step);
         }} />}
         {panel === 'stack' && <CallStackPanel stack={currentStep.callStack || []} themeColor={themeColor} timeline={timeline} currentStepIndex={currentStepIndex} />}
+        {panel === 'heap' && <StackHeapPanel step={currentStep} themeColor={themeColor} />}
+        {panel === 'compare' && <StateComparePanel timeline={timeline} currentStepIndex={currentStepIndex} themeColor={themeColor} />}
+        {panel === 'bookmarks' && (
+          <BookmarksExportPanel
+            timeline={timeline}
+            currentStepIndex={currentStepIndex}
+            analysis={complexityAnalysis}
+            bookmarks={bookmarks}
+            onAddBookmark={handleAddBookmark}
+            onRemoveBookmark={handleRemoveBookmark}
+            onClearBookmarks={handleClearBookmarks}
+            onSeekStep={onSeekStep}
+            source={code}
+            themeColor={themeColor}
+          />
+        )}
         {panel === 'performance' && <PerformancePanel timeline={timeline} currentStepIndex={currentStepIndex} analysis={complexityAnalysis} themeColor={themeColor} />}
       </div>
 
