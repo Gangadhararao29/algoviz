@@ -109,6 +109,7 @@ function instrumentRoot(
 ): string {
 
   const edits = new Map<number, string[]>();
+  let frameId = 0;
   const insert = (at: number, value: string) => {
     const existing = edits.get(at) ?? [];
     existing.push(value);
@@ -128,12 +129,14 @@ function instrumentRoot(
   function walkStatements(statements: Node[], scope: string[], method: string) {
     const local = [...scope];
     const uninitialized = new Set<string>();
+    let lastProbedLine: number | null = null;
 
     for (const stmt of statements) {
       if (stmt.type === 'comment' || !stmt.isNamed) continue;
 
       if (stmt.type === 'local_function_statement') {
         visitCallable(stmt);
+        lastProbedLine = null;
         continue;
       }
 
@@ -143,7 +146,11 @@ function instrumentRoot(
         stmt.type === 'break_statement' ||
         stmt.type === 'continue_statement'
       ) {
-        insert(stmt.startIndex, probe(lineOf(stmt), method, local));
+        const line = lineOf(stmt);
+        if (lastProbedLine !== line) {
+          insert(stmt.startIndex, probe(line, method, local));
+          lastProbedLine = line;
+        }
         continue;
       }
 
@@ -160,7 +167,9 @@ function instrumentRoot(
             uninitialized.delete(n);
             if (!local.includes(n)) local.push(n);
           }
-          insert(stmt.endIndex, probe(lineOf(stmt), method, local));
+          const line = lineOf(stmt);
+          insert(stmt.endIndex, probe(line, method, local));
+          lastProbedLine = line;
         }
         continue;
       }
@@ -171,20 +180,24 @@ function instrumentRoot(
           uninitialized.delete(assigned);
           if (!local.includes(assigned)) local.push(assigned);
         }
-        insert(stmt.endIndex, probe(lineOf(stmt), method, local));
+        const line = lineOf(stmt);
+        insert(stmt.endIndex, probe(line, method, local));
+        lastProbedLine = line;
         continue;
       }
 
       walkControlNode(stmt, local, method);
+      lastProbedLine = null;
     }
   }
 
   function walkBlock(block: Node, scope: string[], method: string, entry = false) {
     const statements = block.namedChildren;
     if (entry) {
+      const frameVar = `__avf${frameId++}`;
       insert(
         block.startIndex + 1,
-        `using var __avf=__AlgoViz.Enter(${JSON.stringify(method)});` +
+        `using var ${frameVar}=__AlgoViz.Enter(${JSON.stringify(method)});` +
           probe(lineOf(block), method, scope, true),
       );
     }
@@ -196,7 +209,7 @@ function instrumentRoot(
       walkBlock(child, scope, method, false);
       return;
     }
-    if (child.type === 'if_statement' || child.type === 'for_statement' || child.type === 'foreach_statement' || child.type === 'while_statement' || child.type === 'do_statement' || child.type === 'switch_statement' || child.type === 'try_statement') {
+    if (child.type === 'if_statement' || child.type === 'for_statement' || child.type === 'foreach_statement' || child.type === 'while_statement' || child.type === 'do_statement' || child.type === 'switch_statement' || child.type === 'try_statement' || child.type === 'lock_statement' || child.type === 'using_statement') {
       insert(child.startIndex, '{');
       walkControlNode(child, scope, method);
       insert(child.endIndex, '}');
@@ -249,7 +262,11 @@ function instrumentRoot(
     }
 
     if (node.type === 'while_statement' || node.type === 'do_statement' || node.type === 'lock_statement' || node.type === 'using_statement') {
-      const body = node.childForFieldName('body');
+      const body =
+        node.childForFieldName('body') ??
+        (node.type === 'lock_statement' && node.namedChildren.length >= 2
+          ? node.namedChildren[node.namedChildren.length - 1]
+          : null);
       if (body) wrapChildStatement(body, scope, method);
       return;
     }

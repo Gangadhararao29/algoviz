@@ -132,7 +132,7 @@ export function buildTreePreview(variables: VariableMap, rootName?: string): Tre
       }
       if (Array.isArray(current.children)) {
         link.children = [];
-        // C++ tries often use `Node* children[26]`: slot i is the letter 'a' + i.
+        // Array-backed tries often use `Node children[26]`: slot i is the letter 'a' + i.
         const byLetter = current.children.length === 26;
         current.children.forEach((child, slot) => {
           if (isPlainObject(child) && !objToId.has(child)) {

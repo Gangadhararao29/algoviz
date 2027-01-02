@@ -401,7 +401,7 @@ export function analyzeComplexity(code: string, timeline: Timeline, hints?: Comp
   const recursiveFunctions = new Set<string>();
   const loopCandidates = new Set<string>();
 
-  // Try Acorn-based AST analysis (works for JS, fails for C++)
+  // Try Acorn-based AST analysis (works for JS, fails for Java/C#)
   let astParsed = false;
   if (!hints) try {
     const ast = acorn.parse(code, {
@@ -498,12 +498,12 @@ export function analyzeComplexity(code: string, timeline: Timeline, hints?: Comp
     walk(ast);
     astParsed = true;
   } catch {
-    // AST parsing failed (e.g. C++ code) — fall through to timeline heuristic
+    // AST parsing failed (e.g. Java/C# code) — fall through to timeline heuristic
   }
 
-  // ── Timeline-based heuristic (used when AST parsing fails, i.e. for C++) ──
+  // ── Timeline-based heuristic (used when AST parsing fails, e.g. Java/C#) ──
   if (!astParsed && timeline.length > 0) {
-    // Runtime call frames are available even when the source is C++ and Acorn
+    // Runtime call frames are available even when the source is Java/C# and Acorn
     // cannot parse it. Repeated frame names in one trace reveal recursion.
     for (const step of timeline) {
       const frameCounts = new Map<string, number>();
@@ -601,7 +601,7 @@ function buildSpaceEstimate(input: {
 
 // ─── Timeline-Based Complexity Heuristic ──────────────────────────────────────
 //
-// When Acorn cannot parse the source (e.g. C++), inspect loop nesting in the
+// When Acorn cannot parse the source (e.g. Java/C#), inspect loop nesting in the
 // source itself. A single short run is too small to infer asymptotic growth
 // from line hit counts reliably.
 
@@ -653,7 +653,7 @@ function inferComplexityFromTimeline(
   }
   const hasLogarithmicLoop = loops.some((loop) => loop.geometric);
 
-  // Check source for sort() calls (works for both C++ and JS)
+  // Check source for sort() calls (works across JS, Java, and C#)
   const lowerCode = code.toLowerCase();
   const hasArraySort =
     lowerCode.includes('sort(') || lowerCode.includes('.sort(') || lowerCode.includes('sort (');
@@ -691,7 +691,7 @@ function estimateInputSize(timeline: Timeline): number {
       if (Array.isArray(value)) {
         maxSize = Math.max(maxSize, value.length);
       } else if (typeof value === 'string') {
-        // Wandbox returns vectors as "[1, 2, 3]" strings
+        // Some runners serialize vectors/lists as "[1, 2, 3]" strings
         const match = value.match(/^\[.*\]$/);
         if (match) {
           const items = value

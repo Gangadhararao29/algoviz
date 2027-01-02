@@ -20,7 +20,7 @@ body:
     id: code
     attributes:
       label: The code you ran
-      description: The smallest program that shows the problem. Include the input too if it reads cin or prompt().
+      description: The smallest program that shows the problem. Include the input too if it reads stdin or prompt().
       render: csharp
     validations:
       required: true

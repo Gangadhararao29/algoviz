@@ -92,7 +92,7 @@ html.view-transitioning *::after {
     animation: pulseMesh 20s ease-in-out infinite alternate;
   }
 
-  /* ─── Cool dark mesh (Blue / C++) ───────────────────────────────────────── */
+  /* ─── Cool dark mesh (Blue / C#) ────────────────────────────────────────── */
   .bg-mesh-dark-blue {
     background-color: var(--dark-base);
     background-image:
@@ -293,7 +293,7 @@ main {
 /* ─── Dark Mode Depth Layers — Language-Adaptive Warmth ───────────────── */
 /* ═══════════════════════════════════════════════════════════════════════════ */
 
-/* Fallback / default — cool blue (matches C++ theme) */
+/* Fallback / default — cool blue (matches C# theme) */
 :root {
   --theme-button-bg: #3b82f6;
   --theme-button-hover: #2563eb;
@@ -335,7 +335,7 @@ main {
   --dark-scrollbar-thumb-hover: rgba(200, 160, 100, 0.60);
 }
 
-/* ─── COOL palette (C++ / Blue) ────────────────────────────────────────── */
+/* ─── COOL palette (C# / Blue) ─────────────────────────────────────────── */
 /* Navy-tinted darks with icy precision                                     */
 .theme-blue {
   --theme-button-bg:        #3b82f6;

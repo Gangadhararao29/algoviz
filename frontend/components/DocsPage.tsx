@@ -349,7 +349,7 @@ const docsStructure: DocSection[] = [
         leftLabel: 'C# Source',
         leftCode: `var nums = new int[] { 5, 3, 8 };\nArray.Sort(nums);\nint mid = (left + right) / 2;`,
         rightLabel: 'Instrumented C# (simplified)',
-        rightCode: `var nums = new int[] { 5, 3, 8 };\n__AlgoViz.Step(1, "Main", "", ("nums", nums));\nArray.Sort(nums);\n__AlgoViz.Step(2, "Main", "", ("nums", nums));`,
+        rightCode: `var nums = new int[] { 5, 3, 8 };\n__AlgoViz.Step(1, "Main", 0, "nums", (object?)nums);\nArray.Sort(nums);\n__AlgoViz.Step(2, "Main", 0, "nums", (object?)nums);`,
       },
     },
   },
