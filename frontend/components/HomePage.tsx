@@ -31,6 +31,7 @@ interface HomePageProps {
 }
 
 const GITHUB_URL = 'https://github.com/Gangadhararao29/algoviz';
+const VSCODE_URL = 'https://marketplace.visualstudio.com/items?itemName=somyacodes.algoviz-vscode';
 
 const T = {
   docs: 'Docs',
@@ -40,6 +41,7 @@ const T = {
   selectFile: 'Choose a language.',
   ctaSub: 'Free to use, with no account needed. Step through your own code in seconds.',
   readDocs: 'Read documentation',
+  vscode: 'Get VS Code extension',
   running: 'fibonacci(6) call tree',
   traceTitle: 'Control the flow of time.',
   traceSub: 'A real run of fibonacci(6). Press run, step one line at a time, or tap a node to jump to that call.',
@@ -617,6 +619,9 @@ const HomePage: React.FC<HomePageProps> = ({
               <a {...docsProps} className="lp-tag lp-press">
                 <BookOpen size={14} strokeWidth={2.5} /> {T.readDocs}
               </a>
+              <a href={VSCODE_URL} target="_blank" rel="noopener noreferrer" className="lp-tag lp-press">
+                {T.vscode}
+              </a>
             </div>
           </div>
           <div className="lp-hero-visual">
@@ -762,6 +767,9 @@ const HomePage: React.FC<HomePageProps> = ({
             </a>
             <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="lp-link">
               {T.githubStar}
+            </a>
+            <a href={VSCODE_URL} target="_blank" rel="noopener noreferrer" className="lp-link">
+              {T.vscode}
             </a>
           </nav>
         </footer>

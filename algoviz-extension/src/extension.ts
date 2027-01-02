@@ -12,9 +12,8 @@ import * as fs from 'fs';
 
 const VIEW_ID = 'algoviz.visualizer';
 
-const SUPPORTED_LANGUAGES: Record<string, 'c++' | 'javascript'> = {
-  cpp: 'c++',
-  c: 'c++',
+const SUPPORTED_LANGUAGES: Record<string, 'csharp' | 'javascript'> = {
+  csharp: 'csharp',
   javascript: 'javascript',
   typescript: 'javascript',
   javascriptreact: 'javascript',
@@ -46,7 +45,7 @@ type WebviewMessage =
 interface Session {
   uri: vscode.Uri;
   fileName: string;
-  language: 'c++' | 'javascript';
+  language: 'csharp' | 'javascript';
   status: RunStatus;
   stale: boolean;
   index: number;
@@ -118,7 +117,7 @@ export function activate(context: vscode.ExtensionContext) {
       void rerun({ reveal: true });
       return;
     }
-    vscode.window.showInformationMessage('AlgoViz: open a C++ or JavaScript file to visualize it.');
+    vscode.window.showInformationMessage('AlgoViz: open a C# or JavaScript file to visualize it.');
   });
   // Kept so existing keybindings and docs that use the old command still work.
   register('algoviz.start', () => vscode.commands.executeCommand('algoviz.visualizeCurrentFile'));
@@ -421,7 +420,6 @@ function config() {
 
 function readConfig() {
   return {
-    cppCompiler: config().get<'api' | 'wasm'>('cppCompiler', 'wasm'),
     speed: config().get<number>('playbackSpeed', 600),
   };
 }
@@ -515,7 +513,7 @@ class VisualizerViewProvider implements vscode.WebviewViewProvider {
       `style-src ${webview.cspSource} 'unsafe-inline'`,
       `font-src ${webview.cspSource}`,
       `img-src ${webview.cspSource} data: https:`,
-      // The tracer evaluates instrumented JS (new Function) and loads tree-sitter / clang wasm.
+      // The tracer evaluates instrumented JS (new Function) and loads tree-sitter wasm.
       `script-src 'nonce-${nonce}' ${webview.cspSource} 'unsafe-eval' 'wasm-unsafe-eval'`,
       `worker-src ${webview.cspSource} blob:`,
       `connect-src ${webview.cspSource} https:`,

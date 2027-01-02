@@ -27,6 +27,7 @@ import templateMd from '../../docs/templates-and-palette.md?raw';
 import complexityMd from '../../docs/complexity-analysis.md?raw';
 import bigOCheatSheetMd from '../../docs/big-o-cheat-sheet.md?raw';
 import architectureMd from '../../docs/architecture.md?raw';
+import vscodeExtensionMd from '../../docs/vscode-extension.md?raw';
 import image1 from '../../assets/image-1.png';
 import image3 from '../../assets/image-3.png';
 import image4 from '../../assets/image-4.png';
@@ -567,6 +568,46 @@ const docsStructure: DocSection[] = [
         'Error types are categorized (transpile, runtime, timeout, worker, network, compiler) for clear UI feedback.',
         'Console output is stored incrementally in the worker and reconstructed in the frontend.',
         'The Godbolt path and Web Worker path produce the same Timeline data structure.',
+      ],
+    },
+  },
+  {
+    id: 'vscode-extension',
+    title: 'VS Code Extension',
+    icon: <Terminal size={16} />,
+    content: vscodeExtensionMd,
+    visual: {
+      eyebrow: 'IDE Integration',
+      title: 'Run AlgoViz directly inside Visual Studio Code',
+      summary:
+        'The VS Code sidebar follows the active file, highlights each step and displays output beside your editor.',
+      metrics: [
+        { label: 'Network Req', value: 'Required for C#' },
+        { label: 'Environment', value: 'Webview UI' },
+        { label: 'C# Engine', value: '.NET 10.0 CoreCLR' },
+      ],
+      steps: [
+        {
+          label: 'Install',
+          detail: 'Download and install directly from the Visual Studio Marketplace or Open VSX.',
+          tone: 'blue',
+        },
+        {
+          label: 'Launch',
+          detail:
+            'Click "AlgoViz: Visualize" from the editor Run menu to instantly load your current file.',
+          tone: 'emerald',
+        },
+        {
+          label: 'Execute',
+          detail: 'Run JavaScript or C# in the sidebar. Java and Python are available on the web.',
+          tone: 'amber',
+        },
+      ],
+      notes: [
+        'The extension automatically reads your active editor and detects if it is C# or JS.',
+        'C# runs remotely on Compiler Explorer (.NET 10.0 CoreCLR) after Tree-sitter instrumentation.',
+        'Java and Python programs run in the web visualizer.',
       ],
     },
   },

@@ -288,7 +288,7 @@ type TreePreviewT = NonNullable<ReturnType<typeof buildTreePreview>>;
 
 /**
  * `head`, `prev` and `curr` often point into the same chain. Draw each chain once and put
- * every pointer that lands in it on its node. Chains are matched by C++ node address, or
+ * every pointer that lands in it on its node. Chains are matched by runtime object address, or
  * (for JavaScript, which has none) by a matching run of values at the end.
  */
 function mergeLists(lists: { name: string; preview: ListPreview }[]) {

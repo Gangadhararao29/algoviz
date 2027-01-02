@@ -14,46 +14,22 @@ export interface ParsedError {
   details: string;
 }
 
-const DIAG = /^(?:<source>|[^\s:]+\.(?:cpp|cc|c|h|hpp)):(\d+):(\d+):\s*(fatal error|error):\s*(.*)$/;
-const SNIPPET = /^\s*\d+\s*\|\s?(.*)$/;
-
-// Injected tracer code, removed before matching a compiler snippet to the user's line.
-function stripInstrumentation(text: string) {
-  return text
-    .replace(/__CallScope\s+__trace_call_\d+\([^;]*\);/g, '')
-    .replace(/__trace\(\d+,\s*\{.*?\}\);/g, '')
-    .replace(/\(__trace_condition\(\d+,\s*\(/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function findUserLine(snippet: string, codeLines: string[]): number {
-  const target = stripInstrumentation(snippet);
-  if (target.length < 3) return 0;
-  const normalized = codeLines.map((l) => l.replace(/\s+/g, ' ').trim());
-  let index = normalized.findIndex((l) => l === target);
-  if (index < 0) index = normalized.findIndex((l) => l.length > 2 && (target.startsWith(l) || l.startsWith(target)));
-  return index + 1;
-}
+const FORMATTED_CS = /^Line\s+(\d+)\s+[—-]\s+(.*)$/;
+const RAW_CS = /^(?:example\.cs|<source>|[^\s:]+\.cs)\((\d+)(?:,\d+)?\):\s*(?:error|warning)\s*(CS\d+:\s*.*)$/i;
 
 function cleanMessage(message: string) {
-  return message
-    .replace(/std::__cxx11::basic_string<char>/g, 'std::string')
-    .replace(/std::__cxx11::/g, 'std::')
-    .replace(/‘|’/g, "'");
+  return message.replace(/‘|’/g, "'").trim();
 }
 
-export function parseError(raw: string, code: string, errorLine?: number): ParsedError {
-  // The local Clang engine colours its output; strip the escape codes.
+export function parseError(raw: string, _code: string, errorLine?: number): ParsedError {
   const text = raw.replace(/\u001b\[[0-9;]*m/g, '').trim();
-  const lines = text.split('\n');
-  const codeLines = code.split('\n');
+  const lines = text.split(/\r?\n/);
 
-  if (/failed to fetch|network|ENOTFOUND|ECONNREFUSED|timed? ?out/i.test(text) && !DIAG.test(lines[0])) {
+  if (/failed to fetch|network|ENOTFOUND|ECONNREFUSED|timed? ?out/i.test(text) && !FORMATTED_CS.test(lines[0]) && !RAW_CS.test(lines[0])) {
     return {
       kind: 'network',
-      title: 'Couldn’t reach the C++ compiler',
-      summary: 'The remote compiler did not answer. Check your connection, or switch “AlgoViz: Cpp Compiler” to wasm to compile locally.',
+      title: 'Couldn’t reach the C# compiler',
+      summary: 'The remote .NET compiler did not answer. Check your internet connection and try again.',
       problems: [],
       details: text,
     };
@@ -61,20 +37,20 @@ export function parseError(raw: string, code: string, errorLine?: number): Parse
 
   const problems: ParsedProblem[] = [];
   let mentionsTracer = false;
-  for (let i = 0; i < lines.length; i++) {
-    const match = lines[i].match(DIAG);
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    const formattedMatch = trimmed.match(FORMATTED_CS);
+    const rawMatch = formattedMatch ? null : trimmed.match(RAW_CS);
+    const match = formattedMatch ?? rawMatch;
     if (!match) continue;
-    const message = cleanMessage(match[4]);
-    // GCC prints `  12 |   code`, Clang prints the code line as is.
-    const next = lines[i + 1] ?? '';
-    const snippet = next.match(SNIPPET)?.[1] ?? (DIAG.test(next) || /^\s*[\^~]/.test(next) ? '' : next);
-    if (/__to_json|__trace|__json_|__CallScope/.test(message + snippet)) mentionsTracer = true;
-    const line = findUserLine(snippet, codeLines);
+    const line = Number(match[1]) || 0;
+    const message = cleanMessage(match[2]);
+    if (/__AlgoViz\.|__avf\d+/.test(message)) mentionsTracer = true;
     if (!problems.some((p) => p.line === line && p.message === message)) problems.push({ line, message });
   }
 
   if (problems.length > 0) {
-    const tracerOnly = mentionsTracer && problems.every((p) => /__to_json|__trace|__json_|initializer list|brace-enclosed/.test(p.message));
+    const tracerOnly = mentionsTracer && problems.every((p) => /__AlgoViz\.|__avf\d+/.test(p.message));
     if (tracerOnly) {
       return {
         kind: 'tracer',
@@ -84,7 +60,7 @@ export function parseError(raw: string, code: string, errorLine?: number): Parse
         details: text,
       };
     }
-    const real = problems.filter((p) => !/__to_json|__trace|__json_/.test(p.message));
+    const real = problems.filter((p) => !/__AlgoViz\.|__avf\d+/.test(p.message));
     const shown = real.length ? real : problems;
     return {
       kind: 'compile',

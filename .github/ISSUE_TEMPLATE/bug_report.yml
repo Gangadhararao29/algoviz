@@ -6,6 +6,16 @@ body:
     attributes:
       value: Thanks for reporting! The code you ran is the most useful part, so please paste it.
   - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - Website (codegraph.ai.studio)
+        - VS Code extension
+        - Both
+    validations:
+      required: true
+  - type: dropdown
     id: language
     attributes:
       label: Language
@@ -34,6 +44,6 @@ body:
   - type: input
     id: version
     attributes:
-      label: Browser
-      description: Browser name and version.
-      placeholder: Chrome 142
+      label: Version
+      description: VS Code extension version (Extensions view), or browser for the website.
+      placeholder: AlgoViz 2.3.0, VS Code 1.106 / Chrome 142

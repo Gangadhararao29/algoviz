@@ -391,6 +391,38 @@ const App: React.FC = () => {
   // Auto-run has been removed per user request.
   // Execution will only start when the user explicitly clicks the "Run" button.
 
+  // VS Code Extension Integration
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      const message = event.data;
+      if (message.command === 'setContext') {
+        const newLang = normalizeLanguage(message.language);
+        clearExecution();
+        setStdin(null);
+        setLanguage(newLang);
+        setCode(message.code || getDefaultCode(newLang));
+        setPage('editor');
+        setIsPlaying(false);
+      }
+    };
+    window.addEventListener('message', handleMessage);
+
+    // Notify VS Code that the React app has loaded and is ready to receive context
+    // We use a global variable to avoid acquireVsCodeApi error on multiple calls (Strict Mode)
+    // @ts-ignore
+    if (typeof acquireVsCodeApi === 'function') {
+      // @ts-ignore
+      if (!window.vscodeApi) {
+        // @ts-ignore
+        window.vscodeApi = acquireVsCodeApi();
+      }
+      // @ts-ignore
+      window.vscodeApi.postMessage({ command: 'webviewReady' });
+    }
+
+    return () => window.removeEventListener('message', handleMessage);
+  }, [clearExecution, setIsPlaying]);
+
   useEffect(() => {
     const handlePopState = () => {
       const shared = decodeShareLink();
@@ -551,7 +583,7 @@ const App: React.FC = () => {
   const handleCopyLink = useCallback(() => {
     const url = encodeShareLink(code, language);
     
-    // In restricted iframe contexts, navigator.clipboard might be unavailable.
+    // In VS Code Webviews or restricted iframe contexts, navigator.clipboard might be unavailable.
     // We try it first, then fallback to execCommand.
     const copyToClipboard = async () => {
       try {

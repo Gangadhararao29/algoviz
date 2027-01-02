@@ -1,7 +1,7 @@
 {
   "name": "algoviz-vscode",
-  "displayName": "AlgoViz \u2014 Code Visualizer for C++ & JavaScript",
-  "description": "Step through C++ and JavaScript line by line and watch arrays, queues, linked lists, trees and graphs change. For students and teachers. Works offline.",
+  "displayName": "AlgoViz \u2014 Code Visualizer for C# & JavaScript",
+  "description": "Step through C# and JavaScript line by line and watch arrays, queues, linked lists, trees and graphs change. For students and teachers.",
   "version": "2.3.0",
   "publisher": "somyacodes",
   "repository": {
@@ -20,8 +20,7 @@
   "readme": "README.md",
   "icon": "icon.png",
   "activationEvents": [
-    "onLanguage:cpp",
-    "onLanguage:c",
+    "onLanguage:csharp",
     "onLanguage:javascript",
     "onLanguage:typescript",
     "onLanguage:javascriptreact",
@@ -165,7 +164,7 @@
         {
           "command": "algoviz.visualizeCurrentFile",
           "group": "1_run",
-          "when": "(editorLangId == cpp || editorLangId == c || editorLangId == javascript || editorLangId == typescript || editorLangId == javascriptreact || editorLangId == typescriptreact)"
+          "when": "(editorLangId == csharp || editorLangId == javascript || editorLangId == typescript || editorLangId == javascriptreact || editorLangId == typescriptreact)"
         }
       ],
       "editor/title": [
@@ -199,7 +198,7 @@
         {
           "command": "algoviz.visualizeCurrentFile",
           "group": "algoviz@1",
-          "when": "(editorLangId == cpp || editorLangId == c || editorLangId == javascript || editorLangId == typescript || editorLangId == javascriptreact || editorLangId == typescriptreact)"
+          "when": "(editorLangId == csharp || editorLangId == javascript || editorLangId == typescript || editorLangId == javascriptreact || editorLangId == typescriptreact)"
         },
         {
           "command": "algoviz.runToCursor",
@@ -234,19 +233,6 @@
     "configuration": {
       "title": "AlgoViz",
       "properties": {
-        "algoviz.cppCompiler": {
-          "type": "string",
-          "enum": [
-            "wasm",
-            "api"
-          ],
-          "enumDescriptions": [
-            "Compile on this computer with Clang (WebAssembly). Works offline. Falls back to the remote compiler if it cannot start.",
-            "Compile remotely with GCC on Compiler Explorer (needs internet; your code is sent there)."
-          ],
-          "default": "wasm",
-          "description": "How C++ files are compiled before tracing."
-        },
         "algoviz.rerunOnSave": {
           "type": "boolean",
           "default": true,
@@ -305,8 +291,9 @@
     "visualization",
     "data structures",
     "dsa",
-    "c++",
-    "cpp",
+    "c#",
+    "csharp",
+    "dotnet",
     "javascript",
     "education",
     "learning",

@@ -33,16 +33,15 @@ export type HostMessage =
   | {
       type: 'run';
       code: string;
-      language: 'c++' | 'javascript';
+      language: 'csharp' | 'javascript';
       fileName: string;
       keepStep: boolean;
-      cppCompiler: 'api' | 'wasm';
       speed: number;
     }
   | { type: 'control'; action: 'next' | 'prev' | 'play' | 'pause'; line?: undefined }
   | { type: 'control'; action: 'runToLine'; line: number }
   | { type: 'breakpoints'; lines: number[] }
   | { type: 'stale'; stale: boolean }
-  | { type: 'config'; cppCompiler: 'api' | 'wasm'; speed: number }
-  | { type: 'activeFile'; fileName: string | null; language: 'c++' | 'javascript' | null }
+  | { type: 'config'; speed: number }
+  | { type: 'activeFile'; fileName: string | null; language: 'csharp' | 'javascript' | null }
   | { type: 'clear' };

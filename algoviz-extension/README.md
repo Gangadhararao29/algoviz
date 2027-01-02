@@ -1,18 +1,18 @@
 # AlgoViz — see your code run
 
-Step through your C++ or JavaScript one line at a time, right in VS Code. The line that runs lights up in your editor, and a side panel draws your arrays, queues, stacks, linked lists, trees and graphs as they change.
+Step through your C# or JavaScript one line at a time, right in VS Code. The line that runs lights up in your editor, and a side panel draws your arrays, queues, stacks, linked lists, trees and graphs as they change.
 
 ![AlgoViz stepping through bubble sort](https://raw.githubusercontent.com/somyacodes07/algoviz/main/algoviz-extension/media/demo.gif)
 
-It's made for students learning data structures, and for teachers showing an algorithm to a class. There's nothing to set up: no compiler to install, no debugger config, and it works offline.
+It's made for students learning data structures, and for teachers showing an algorithm to a class. There's nothing to set up: no compiler to install and no debugger config needed.
 
 ## Start in 10 seconds
 
-1. Open a `.cpp`, `.c`, `.js` or `.ts` file.
+1. Open a `.cs`, `.js` or `.ts` file.
 2. Press **⌘⌥V** on macOS or **Ctrl+Alt+V** on Windows/Linux. You can also click the AlgoViz icon in the Activity Bar.
 3. Press **▶** to play, or step with **⌘⌥→ / ⌘⌥←** (Ctrl+Alt on Windows/Linux).
 
-If your program reads input with `cin` or `prompt()`, AlgoViz asks for it first. Type the values, press **Run**, and it remembers them for that file.
+If your program reads input with `Console.ReadLine()` or `prompt()`, AlgoViz asks for it first. Type the values, press **Run**, and it remembers them for that file.
 
 ## What you see
 
@@ -47,8 +47,8 @@ Drag the AlgoViz view into the **secondary side bar** or the bottom panel and ma
 
 ## How your code runs
 
-- **C++** is compiled on your computer by a WebAssembly build of Clang that ships with the extension. Nothing is sent anywhere, and it works offline. The first run takes a couple of seconds while the compiler loads; later runs are almost instant. If you prefer GCC, set `algoviz.cppCompiler` to `api`, which sends your code to Compiler Explorer.
-- **JavaScript and TypeScript** (traced as JavaScript) run in a sandboxed worker inside the view.
+- **C#** is instrumented with Tree-sitter and executed remotely via Compiler Explorer (.NET 10.0 CoreCLR), which requires an internet connection. Keep credentials, private code and personal data out of source and stdin.
+- **JavaScript and TypeScript** (traced as JavaScript) run locally in a sandboxed worker inside the view.
 
 AlgoViz traces small, teaching-sized programs. Very long loops stop after a few thousand steps.
 
@@ -56,7 +56,6 @@ AlgoViz traces small, teaching-sized programs. Very long loops stop after a few 
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `algoviz.cppCompiler` | `wasm` | `wasm` compiles locally (offline). `api` uses remote GCC. |
 | `algoviz.rerunOnSave` | `true` | Trace the file again when you save it. |
 | `algoviz.inlineValues` | `true` | Show changed values at the end of the highlighted line. |
 | `algoviz.followExecution` | `true` | Scroll the editor to keep the running line visible. |

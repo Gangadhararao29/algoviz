@@ -18,6 +18,7 @@ Thanks for helping. AlgoViz is built for students and teachers, so the most usef
 | `backend/tracer/` | JavaScript instrumenter (Acorn) |
 | `backend/sandbox/transpiler/` | C# (Tree-sitter) and Java (Lezer) instrumenters |
 | `backend/sandbox/runtime/` | Runs traced code: Web Workers for JS and Python, remote OpenJDK 21 for Java and .NET 10.0 CoreCLR for C# |
+| `algoviz-extension/` | The VS Code extension: host (`src/`) and sidebar webview (`webview/`) |
 | `public/` | Tree-sitter WebAssembly binaries |
 | `docs/` | Documentation |
 
@@ -32,9 +33,21 @@ npm install
 npm run dev          # web app at http://localhost:3000
 ```
 
+For the VS Code extension:
+
+```bash
+cd algoviz-extension
+npm install
+npm run build:webview
+npm run compile
+```
+
+Then open `algoviz-extension` in VS Code and press **F5** to start an Extension Development Host. While working on the sidebar, `npx vite --config algoviz-extension/vite.config.ts algoviz-extension` serves it in a browser at `/webview/index.html`.
+
 ## Before you open a pull request
 
 - `npm run build` passes at the root.
+- In `algoviz-extension/`: `npm run check-types` and `npm run build:webview` pass.
 - For Python changes, run `npx tsx scripts/check-python-tracer.mts` to verify the examples with Pyodide.
 - For Java changes, run `npx tsx scripts/check-java-tracer.mts` with JDK 21 or newer. This compiles and runs the traced templates locally and checks their output and snapshots.
 - If you touched the C# instrumenter, check that the templates still instrument cleanly:
@@ -50,6 +63,7 @@ npm run dev          # web app at http://localhost:3000
 
 - TypeScript and React. Code is formatted with Prettier (`npm run format`).
 - Write comments that explain why, not what.
+- The extension's webview uses VS Code theme tokens (`--vscode-*`), so it matches any colour theme. Please don't hard-code colours there.
 - Commit messages: a short imperative subject ("Fix pointer markers on empty arrays"), with details in the body if needed.
 
 ## Code of conduct

@@ -5,77 +5,72 @@ import ReactDOM from 'react-dom/client';
 
 const SAMPLES: Record<string, { file: string; code: string }> = {
   bubble: {
-    file: 'bubblesort.cpp',
-    code: `#include <iostream>
-using namespace std;
-
-void bubbleSort(int arr[], int n) {
-    for (int i = 0; i < n - 1; i++) {
-        for (int j = 0; j < n - i - 1; j++) {
-            if (arr[j] > arr[j + 1]) {
-                swap(arr[j], arr[j + 1]);
+    file: 'BubbleSort.cs',
+    code: `class Program {
+    static void BubbleSort(int[] arr) {
+        int n = arr.Length;
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = 0; j < n - i - 1; j++) {
+                if (arr[j] > arr[j + 1]) {
+                    (arr[j], arr[j + 1]) = (arr[j + 1], arr[j]);
+                }
             }
         }
     }
-}
 
-int main() {
-    int n = 6;
-    int arr[6] = {5, 2, 9, 1, 7, 3};
-    bubbleSort(arr, n);
-    return 0;
+    static void Main() {
+        int[] arr = { 5, 2, 9, 1, 7, 3 };
+        BubbleSort(arr);
+    }
 }`,
   },
   queue: {
-    file: 'queue.cpp',
-    code: `#include <iostream>
-using namespace std;
+    file: 'QueueDemo.cs',
+    code: `class Queue {
+    public int[] data = new int[6];
+    public int front = 0, rear = -1;
 
-class Queue {
-    int data[6];
-    int front = 0, rear = -1;
-public:
-    void enqueue(int x) {
+    public void Enqueue(int x) {
         data[++rear] = x;
     }
-    int dequeue() {
+
+    public int Dequeue() {
         return data[front++];
     }
-};
+}
 
-int main() {
-    Queue q;
-    q.enqueue(10);
-    q.enqueue(20);
-    q.enqueue(30);
-    q.dequeue();
-    q.enqueue(40);
-    return 0;
+class Program {
+    static void Main() {
+        var q = new Queue();
+        q.Enqueue(10);
+        q.Enqueue(20);
+        q.Enqueue(30);
+        q.Dequeue();
+        q.Enqueue(40);
+    }
 }`,
   },
   bst: {
-    file: 'bst.cpp',
-    code: `#include <iostream>
-using namespace std;
-
-struct Node {
-    int val;
-    Node *left, *right;
-    Node(int v) : val(v), left(nullptr), right(nullptr) {}
-};
-
-Node* insert(Node* root, int v) {
-    if (!root) return new Node(v);
-    if (v < root->val) root->left = insert(root->left, v);
-    else root->right = insert(root->right, v);
-    return root;
+    file: 'BstDemo.cs',
+    code: `class Node {
+    public int val;
+    public Node? left, right;
+    public Node(int v) { val = v; }
 }
 
-int main() {
-    Node* root = nullptr;
-    int vals[] = {50, 30, 70, 20, 40, 60, 80};
-    for (int v : vals) root = insert(root, v);
-    return 0;
+class Program {
+    static Node Insert(Node? root, int v) {
+        if (root == null) return new Node(v);
+        if (v < root.val) root.left = Insert(root.left, v);
+        else root.right = Insert(root.right, v);
+        return root;
+    }
+
+    static void Main() {
+        Node? root = null;
+        int[] vals = { 50, 30, 70, 20, 40, 60, 80 };
+        foreach (int v in vals) root = Insert(root, v);
+    }
 }`,
   },
 };
@@ -110,7 +105,7 @@ let stepsSent = false;
   setState: () => {},
   postMessage: (m: any) => {
     if (m.type === 'ready') {
-      window.postMessage({ type: 'run', code: sample.code, language: 'c++', fileName: sample.file, keepStep: false, cppCompiler: 'wasm', speed: 600 }, '*');
+      window.postMessage({ type: 'run', code: sample.code, language: 'csharp', fileName: sample.file, keepStep: false, speed: 600 }, '*');
     } else if (m.type === 'runState' && m.status === 'ready' && !stepsSent) {
       stepsSent = true;
       // Negative steps count back from the end (-2 = just before main returns).

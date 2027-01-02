@@ -10,9 +10,12 @@ Step through your own code in the browser and see every array, tree, graph, heap
 
 <p>
   <a href="https://github.com/Gangadhararao29/algoviz/stargazers"><img src="https://img.shields.io/github/stars/Gangadhararao29/algoviz?style=for-the-badge&color=facc15&labelColor=0f172a" alt="GitHub stars" /></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=somyacodes.algoviz-vscode"><img src="https://img.shields.io/badge/VS_Code-Extension-3b82f6?style=for-the-badge&logo=visualstudiocode" alt="VS Code extension" /></a>
 </p>
 <p>
   <a href="https://github.com/Gangadhararao29/algoviz/actions/workflows/ci.yml"><img src="https://github.com/Gangadhararao29/algoviz/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=somyacodes.algoviz-vscode"><img src="https://img.shields.io/visual-studio-marketplace/v/somyacodes.algoviz-vscode?label=marketplace" alt="Marketplace version" /></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=somyacodes.algoviz-vscode"><img src="https://img.shields.io/visual-studio-marketplace/i/somyacodes.algoviz-vscode" alt="Installs" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Gangadhararao29/algoviz" alt="MIT license" /></a>
 </p>
 
@@ -89,8 +92,15 @@ Step through your own code in the browser and see every array, tree, graph, heap
 | **Templates** | Press `Cmd/Ctrl + K` for 100+ ready-made algorithms in JavaScript, Java, C# and Python: sorting, DP, graphs, trees and more. |
 | **Share and embed** | Share a link that carries your code, or embed the workbench with `?embed=true`. |
 | **Annotations** | Pin notes to specific steps to build a walkthrough. |
+| **VS Code** | A sidebar that highlights the running line in your own editor and asks for `Console.ReadLine()` / `prompt()` input. |
 
 ## Try it
+
+**In VS Code:** install [AlgoViz](https://marketplace.visualstudio.com/items?itemName=somyacodes.algoviz-vscode), open a `.cs` or `.js` file, and press **⌘⌥V** (Ctrl+Alt+V on Windows/Linux). The running line lights up in your editor, and the AlgoViz sidebar draws your data structures.
+
+<div align="center">
+  <img src="algoviz-extension/media/demo.gif" alt="AlgoViz in VS Code stepping through bubble sort" width="100%" />
+</div>
 
 **Locally:**
 
@@ -139,6 +149,7 @@ Your code is instrumented to record variable and stack snapshots, run in a sandb
 - [Complexity analysis](docs/complexity-analysis.md)
 - [Templates and palette](docs/templates-and-palette.md)
 - [Architecture](docs/architecture.md)
+- [VS Code extension](docs/vscode-extension.md)
 
 ## Contributing
 
