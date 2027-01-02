@@ -28,6 +28,8 @@ const fallback: VsCodeApi = {
 
 export const vscode: VsCodeApi = typeof acquireVsCodeApi === 'function' ? acquireVsCodeApi() : fallback;
 
+import type { ComplexityAnalysis, Timeline } from '@/types';
+
 /** Messages sent from the extension host. */
 export type HostMessage =
   | {
@@ -37,6 +39,12 @@ export type HostMessage =
       fileName: string;
       keepStep: boolean;
       speed: number;
+    }
+  | {
+      type: 'hostResult';
+      timeline: Timeline;
+      analysis: ComplexityAnalysis | null;
+      error?: string;
     }
   | { type: 'control'; action: 'next' | 'prev' | 'play' | 'pause'; line?: undefined }
   | { type: 'control'; action: 'runToLine'; line: number }

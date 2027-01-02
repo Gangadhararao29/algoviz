@@ -1,7 +1,7 @@
 {
   "name": "algoviz-vscode",
   "displayName": "AlgoViz \u2014 Code Visualizer for C# & JavaScript",
-  "description": "Step through C# and JavaScript line by line and watch arrays, queues, linked lists, trees and graphs change. For students and teachers.",
+  "description": "Step through C# and JavaScript line by line and watch arrays, queues, linked lists, trees and graphs change. For students and teachers. Works offline.",
   "version": "2.3.0",
   "publisher": "somyacodes",
   "repository": {

@@ -69,6 +69,7 @@ export default function SidebarApp() {
   // Program input (stdin for C#, prompt() answers for JS), remembered per file.
   const [inputs, setInputs] = useState<Record<string, string>>(() => vscode.getState<PersistedState>()?.inputs ?? {});
   const [awaitingInput, setAwaitingInput] = useState(false);
+  const [hostRunning, setHostRunning] = useState(false);
   const inputsRef = useRef(inputs);
   inputsRef.current = inputs;
   const skipInputRef = useRef(new Set<string>());
@@ -117,15 +118,26 @@ export default function SidebarApp() {
     setAwaitingInput(false);
     vscode.postMessage({ type: 'runState', status: 'running' });
     pendingReportRef.current = true;
+    if (message.language === 'csharp') {
+      setHostRunning(true);
+      vscode.postMessage({
+        type: 'runHost',
+        code: message.code,
+        language: 'csharp',
+        fileName: message.fileName,
+        stdin: text.trim() ? text.replace(/\s+$/, '') : undefined,
+      });
+      return;
+    }
+    setHostRunning(false);
     await c.handleRun(message.code, message.language, {
-      stdin: message.language === 'csharp' ? text.replace(/\s+$/, '') || undefined : undefined,
       inputValues: toInputValues(text, message.language),
     });
   }, []);
 
   // After a run settles, tell the host how it went (status, total steps, program output).
   useEffect(() => {
-    if (!pendingReportRef.current || isExecuting) return;
+    if (!pendingReportRef.current || isExecuting || hostRunning) return;
     pendingReportRef.current = false;
     const last = timeline[timeline.length - 1];
     const outputLines = (last?.consoleOutput || [])
@@ -146,7 +158,7 @@ export default function SidebarApp() {
     } else {
       vscode.postMessage({ type: 'runState', status: 'ready', output: outputLines, total: timeline.length });
     }
-  }, [isExecuting, executionError, timeline]);
+  }, [isExecuting, hostRunning, executionError, timeline]);
 
   // Re-runs triggered by a save land on the step the user was looking at.
   useEffect(() => {
@@ -164,6 +176,10 @@ export default function SidebarApp() {
       switch (message.type) {
         case 'run':
           void startRun(message);
+          break;
+        case 'hostResult':
+          setHostRunning(false);
+          c.loadResult(message.timeline, message.analysis, message.error);
           break;
         case 'control':
           if (s.timeline.length === 0) return;
@@ -203,6 +219,7 @@ export default function SidebarApp() {
         case 'clear':
           runIdRef.current++;
           pendingReportRef.current = false;
+          setHostRunning(false);
           c.clearExecution();
           setAwaitingInput(false);
           setRun(null);
@@ -270,7 +287,7 @@ export default function SidebarApp() {
 
   const status: { label: string; tone: 'busy' | 'ok' | 'warn' | 'error' | 'play' } = awaitingInput
     ? { label: 'Needs input', tone: 'warn' }
-    : isExecuting
+    : isExecuting || hostRunning
     ? { label: 'Tracing', tone: 'busy' }
     : parsedError
       ? { label: parsedError.kind === 'compile' ? 'Compile error' : parsedError.kind === 'tracer' ? 'Trace failed' : 'Error', tone: 'error' }
@@ -301,7 +318,7 @@ export default function SidebarApp() {
   return (
     <div className="avz-root">
       <div className="avz-toolbar">
-        {isExecuting && <div className="avz-progress" aria-hidden="true" />}
+        {(isExecuting || hostRunning) && <div className="avz-progress" aria-hidden="true" />}
         <div className="avz-filebar">
           <span className={`avz-lang avz-lang-${run.language === 'csharp' ? 'cs' : 'js'}`}>{run.language === 'csharp' ? 'C#' : 'JS'}</span>
           <span className="avz-filename" title={run.fileName}>{run.fileName}</span>

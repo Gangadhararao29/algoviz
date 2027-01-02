@@ -146,6 +146,44 @@ input:focus-visible {
   background: var(--vscode-badge-background);
 }
 
+.avz-lang-cs {
+  color: #ffffff;
+  background: #68217a;
+}
+
+.lk-queue {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 2px 0;
+}
+
+.lk-queue-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid var(--vscode-panel-border, rgba(128, 128, 128, 0.35));
+  border-radius: 4px;
+  font-family: var(--vscode-editor-font-family);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.lk-queue-item.is-new {
+  border-color: var(--vscode-testing-iconPassed, #3fb950);
+}
+
+.lk-table th {
+  text-align: left;
+  font-weight: 700;
+}
+
+.lk-table td.is-changed {
+  background: var(--vscode-editor-wordHighlightStrongBackground, rgba(234, 179, 8, 0.25));
+}
+
 /* ── Buttons ─────────────────────────────────────────────────────────────── */
 
 .avz-icon {

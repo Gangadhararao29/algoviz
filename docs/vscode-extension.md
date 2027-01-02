@@ -19,6 +19,6 @@ Open a JavaScript or C# file and press **Cmd+Option+V** on macOS or **Ctrl+Alt+V
 
 ## Execution
 
-JavaScript uses a local web worker. C# is instrumented with Tree-sitter and sends instrumented source and standard input to Compiler Explorer (Godbolt, .NET 10.0 CoreCLR).
+JavaScript uses a local web worker. C# is instrumented and executed locally using the installed .NET SDK, with a unique temporary project directory created and cleaned up for each run. **Important:** local C# execution is **not** a security sandbox. Timeouts and trace-step limits only bound duration and trace size; code runs as a local .NET process with the current user's filesystem, process, network, and environment permissions. Only run C# code you trust.
 
 The extension also routes TypeScript and JSX files through the JavaScript engine. Language-specific syntax outside those engines may fail.

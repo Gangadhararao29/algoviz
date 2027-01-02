@@ -15,10 +15,10 @@ export interface ParsedError {
 }
 
 const FORMATTED_CS = /^Line\s+(\d+)\s+[—-]\s+(.*)$/;
-const RAW_CS = /^(?:example\.cs|<source>|[^\s:]+\.cs)\((\d+)(?:,\d+)?\):\s*(?:error|warning)\s*(CS\d+:\s*.*)$/i;
+const RAW_CS = /^\s*(?:example\.cs|<source>|[^\r\n]+\.cs)\((\d+)(?:,\d+)?\):\s*(?:error|warning)\s*(CS\d+:\s*.*?)\r?$/i;
 
 function cleanMessage(message: string) {
-  return message.replace(/‘|’/g, "'").trim();
+  return message.replace(/\s*\[[^\]]+\.csproj\]\s*$/, '').replace(/‘|’/g, "'").trim();
 }
 
 export function parseError(raw: string, _code: string, errorLine?: number): ParsedError {

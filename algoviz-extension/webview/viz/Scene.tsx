@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { buildTreePreview } from '@/frontend/components/visualizer/TreeVisualizer';
 import { buildLinkedListPreview } from '@/frontend/components/visualizer/LinkedListVisualizer';
 import { buildGraphPreview } from '@/frontend/components/visualizer/GraphVisualizer';
-import { GraphView, heapAsTree, ListView, MapView, StackView, TreeView } from './Linked';
+import { GraphView, heapAsTree, ListView, MapView, QueueView, StackView, TableView, TreeView } from './Linked';
 import { classifyStructures, isPlainObject, readCodeHints } from '@/frontend/components/visualizer/classifyStructures';
 import { accessesFor, displayValue, indexVariables, lineAccesses } from '@/frontend/components/visualizer/codeAccess';
 import { valuesEqual } from '@/frontend/utils/describeStep';
@@ -26,7 +26,7 @@ interface SceneProps {
 
 type Scalar = number | string | boolean | null;
 
-const DELEGATED = new Set(['tree', 'list', 'graph', 'heap', 'hashmap', 'stack']);
+const DELEGATED = new Set(['tree', 'list', 'graph', 'heap', 'hashmap', 'stack', 'queue', 'table']);
 const POINTER_FIELDS = /^(front|rear|head|tail|top|start|end|lo|hi|low|high|mid|left|right|i|j|k|l|r|p|idx|index|cur|curr|pos|ptr)$/i;
 
 const isScalar = (v: unknown): v is Scalar => v === null || ['number', 'string', 'boolean'].includes(typeof v);
@@ -224,6 +224,14 @@ function buildLinked(
 
     if (kind === 'stack' && Array.isArray(value)) {
       out.push({ key: name, node: <StackView name={name} values={value} prev={prev} /> });
+      continue;
+    }
+    if (kind === 'queue' && Array.isArray(value)) {
+      out.push({ key: name, node: <QueueView name={name} values={value} prev={prev} /> });
+      continue;
+    }
+    if (kind === 'table' && Array.isArray(value) && value.length > 0 && value.every(isPlainObject)) {
+      out.push({ key: name, node: <TableView name={name} rows={value} prev={prev} /> });
       continue;
     }
     if (kind === 'heap' && Array.isArray(value)) {

@@ -42,9 +42,9 @@ export function readCodeHints(code = ''): CodeHints {
   const indexed = new Set<string>();
   const declared = new Map<string, 'stack' | 'queue' | 'priority' | 'map'>();
 
-  for (const match of code.matchAll(new RegExp(`${IDENT}\\s*\\.\\s*(push_back|push_front|pop_back|pop_front|push|pop|shift|unshift|top|front|emplace|Push|Pop|Enqueue|Dequeue|Add)\\s*\\(`, 'g'))) {
+  for (const match of code.matchAll(new RegExp(`${IDENT}\\s*\\.\\s*(push_back|push_front|pop_back|pop_front|push|pop|shift|unshift|top|front|emplace|Push|Pop|Enqueue|Dequeue|Peek|Add)\\s*\\(`, 'g'))) {
     const [, name, method] = match;
-    if (method === 'pop' || method === 'pop_back' || method === 'top' || method === 'Pop') popped.add(name);
+    if (method === 'pop' || method === 'pop_back' || method === 'top' || method === 'Pop' || method === 'Peek') popped.add(name);
     if (method === 'shift' || method === 'pop_front' || method === 'front' || method === 'Dequeue') shifted.add(name);
     if (method.startsWith('push') || method === 'unshift' || method === 'emplace' || method === 'Push' || method === 'Enqueue' || method === 'Add') pushed.add(name);
   }
@@ -60,18 +60,18 @@ export function readCodeHints(code = ''): CodeHints {
   };
   // Generic declarations where the type precedes the variable name (C#, Java).
   // Template arguments can nest (Dictionary<string, List<int>>), so match brackets by hand.
-  for (const match of code.matchAll(/\b(?:System\.Collections\.Generic\.|java\.util\.)?(Stack|Queue|PriorityQueue|Deque|ArrayDeque|Dictionary|SortedDictionary|SortedList|HashMap|TreeMap|LinkedHashMap|stack|queue|deque|priority_queue|unordered_map|map)\s*</g)) {
+  for (const match of code.matchAll(/\b(?:System\.Collections\.Generic\.|java\.util\.)?(Stack|Queue|PriorityQueue|Deque|ArrayDeque|Dictionary|SortedDictionary|ConcurrentDictionary|SortedList|HashMap|TreeMap|LinkedHashMap|stack|queue|deque|priority_queue|unordered_map|map)\s*</g)) {
     let depth = 0;
     let i = (match.index ?? 0) + match[0].length - 1;
     for (; i < code.length; i++) {
       if (code[i] === '<') depth++;
       else if (code[i] === '>' && --depth === 0) break;
     }
-    const name = code.slice(i + 1).match(/^\s*&?\s*([A-Za-z_]\w*)/)?.[1];
+    const name = code.slice(i + 1).match(/^\s*(?:\?|&)?\s*([A-Za-z_]\w*)/)?.[1];
     if (name && name !== 'new') declared.set(name, mapDeclaredKind(match[1]));
   }
   // C# `var s = new Stack<char>();` and `s = new Queue<int>();` declarations.
-  for (const match of code.matchAll(/\b([A-Za-z_]\w*)\s*=\s*new\s+(?:System\.Collections\.Generic\.)?(Stack|Queue|PriorityQueue|Dictionary|SortedDictionary|SortedList)\s*</g)) {
+  for (const match of code.matchAll(/\b([A-Za-z_]\w*)\s*=\s*new\s+(?:System\.Collections\.Generic\.)?(Stack|Queue|PriorityQueue|Dictionary|SortedDictionary|ConcurrentDictionary|SortedList)\s*</g)) {
     declared.set(match[1], mapDeclaredKind(match[2]));
   }
 

@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
+import { executeCSharp } from './csharp/csharpExecutor';
 
 /**
  * AlgoViz for VS Code.
@@ -30,6 +31,7 @@ type WebviewMessage =
   | { type: 'stop' }
   | { type: 'openSettings' }
   | { type: 'revealLine'; line: number }
+  | { type: 'runHost'; code: string; language: 'csharp'; fileName: string; stdin?: string }
   | { type: 'reportIssue' }
   | { type: 'webviewError'; message: string }
   | {
@@ -269,6 +271,9 @@ function handleMessage(message: WebviewMessage) {
     case 'revealLine':
       void revealLine(message.line);
       return;
+    case 'runHost':
+      void runHostTrace(message);
+      return;
     case 'runState': {
       if (!session) return;
       session.status = message.status;
@@ -301,6 +306,23 @@ function handleMessage(message: WebviewMessage) {
       return;
     }
   }
+}
+
+async function runHostTrace(message: { code: string; language: 'csharp'; fileName: string; stdin?: string }) {
+  if (!session) return;
+  const runUri = session.uri.toString();
+  const result = await executeCSharp(message.code, {
+    stdin: message.stdin,
+    fileName: message.fileName,
+  });
+  // Ignore stale results if the user switched or stopped the session mid-compile.
+  if (!session || session.uri.toString() !== runUri) return;
+  provider.post({
+    type: 'hostResult',
+    timeline: result.timeline,
+    analysis: result.analysis,
+    error: result.error,
+  });
 }
 
 /** Compile and runtime errors become squiggles in the editor and entries in the Problems panel. */

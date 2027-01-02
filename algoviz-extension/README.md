@@ -4,7 +4,7 @@ Step through your C# or JavaScript one line at a time, right in VS Code. The lin
 
 ![AlgoViz stepping through bubble sort](https://raw.githubusercontent.com/somyacodes07/algoviz/main/algoviz-extension/media/demo.gif)
 
-It's made for students learning data structures, and for teachers showing an algorithm to a class. There's nothing to set up: no compiler to install and no debugger config needed.
+It's made for students learning data structures, and for teachers showing an algorithm to a class. JavaScript works out of the box offline; C# runs offline using your installed .NET SDK.
 
 ## Start in 10 seconds
 
@@ -47,7 +47,7 @@ Drag the AlgoViz view into the **secondary side bar** or the bottom panel and ma
 
 ## How your code runs
 
-- **C#** is instrumented with Tree-sitter and executed remotely via Compiler Explorer (.NET 10.0 CoreCLR), which requires an internet connection. Keep credentials, private code and personal data out of source and stdin.
+- **C#** is instrumented and compiled locally with your installed .NET SDK in an isolated temporary directory per run. Timeouts and step limits bound execution duration and trace size, **not** OS access — local C# execution is **not** a security sandbox and runs with your user account's permissions (filesystem, processes, network, and environment variables). Only visualize C# code you trust.
 - **JavaScript and TypeScript** (traced as JavaScript) run locally in a sandboxed worker inside the view.
 
 AlgoViz traces small, teaching-sized programs. Very long loops stop after a few thousand steps.

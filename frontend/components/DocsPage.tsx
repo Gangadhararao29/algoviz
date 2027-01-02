@@ -582,9 +582,9 @@ const docsStructure: DocSection[] = [
       summary:
         'The VS Code sidebar follows the active file, highlights each step and displays output beside your editor.',
       metrics: [
-        { label: 'Network Req', value: 'Required for C#' },
+        { label: 'Network Req', value: 'Offline (.NET SDK)' },
         { label: 'Environment', value: 'Webview UI' },
-        { label: 'C# Engine', value: '.NET 10.0 CoreCLR' },
+        { label: 'C# Engine', value: 'Local .NET SDK' },
       ],
       steps: [
         {
@@ -606,7 +606,7 @@ const docsStructure: DocSection[] = [
       ],
       notes: [
         'The extension automatically reads your active editor and detects if it is C# or JS.',
-        'C# runs remotely on Compiler Explorer (.NET 10.0 CoreCLR) after Tree-sitter instrumentation.',
+        'C# runs offline using your installed .NET SDK in a temporary project directory per run.',
         'Java and Python programs run in the web visualizer.',
       ],
     },
