@@ -589,7 +589,7 @@ const docsStructure: DocSection[] = [
       steps: [
         {
           label: 'Install',
-          detail: 'Download and install directly from the Visual Studio Marketplace or Open VSX.',
+          detail: 'Download algoviz-vscode-2.4.0.vsix from the v2.4.0 GitHub Release and install it from VSIX.',
           tone: 'blue',
         },
         {

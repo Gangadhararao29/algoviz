@@ -10,12 +10,12 @@ Step through your own code in the browser and see every array, tree, graph, heap
 
 <p>
   <a href="https://github.com/Gangadhararao29/algoviz/stargazers"><img src="https://img.shields.io/github/stars/Gangadhararao29/algoviz?style=for-the-badge&color=facc15&labelColor=0f172a" alt="GitHub stars" /></a>
-  <a href="https://marketplace.visualstudio.com/items?itemName=somyacodes.algoviz-vscode"><img src="https://img.shields.io/badge/VS_Code-Extension-3b82f6?style=for-the-badge&logo=visualstudiocode" alt="VS Code extension" /></a>
+  <a href="https://github.com/Gangadhararao29/algoviz/releases/tag/v2.4.0"><img src="https://img.shields.io/badge/VS_Code-Extension_v2.4.0-3b82f6?style=for-the-badge&logo=visualstudiocode" alt="VS Code extension v2.4.0" /></a>
 </p>
 <p>
   <a href="https://github.com/Gangadhararao29/algoviz/actions/workflows/ci.yml"><img src="https://github.com/Gangadhararao29/algoviz/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://marketplace.visualstudio.com/items?itemName=somyacodes.algoviz-vscode"><img src="https://img.shields.io/visual-studio-marketplace/v/somyacodes.algoviz-vscode?label=marketplace" alt="Marketplace version" /></a>
-  <a href="https://marketplace.visualstudio.com/items?itemName=somyacodes.algoviz-vscode"><img src="https://img.shields.io/visual-studio-marketplace/i/somyacodes.algoviz-vscode" alt="Installs" /></a>
+  <a href="https://github.com/Gangadhararao29/algoviz/releases/tag/v2.4.0"><img src="https://img.shields.io/github/v/release/Gangadhararao29/algoviz?label=release" alt="Latest release" /></a>
+  <a href="https://github.com/Gangadhararao29/algoviz/releases/download/v2.4.0/algoviz-vscode-2.4.0.vsix"><img src="https://img.shields.io/badge/download-.vsix-2563eb" alt="Download VSIX" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Gangadhararao29/algoviz" alt="MIT license" /></a>
 </p>
 
@@ -96,7 +96,7 @@ Step through your own code in the browser and see every array, tree, graph, heap
 
 ## Try it
 
-**In VS Code:** install [AlgoViz](https://marketplace.visualstudio.com/items?itemName=somyacodes.algoviz-vscode), open a `.cs` or `.js` file, and press **⌘⌥V** (Ctrl+Alt+V on Windows/Linux). The running line lights up in your editor, and the AlgoViz sidebar draws your data structures.
+**In VS Code:** download [algoviz-vscode-2.4.0.vsix](https://github.com/Gangadhararao29/algoviz/releases/download/v2.4.0/algoviz-vscode-2.4.0.vsix) from the [v2.4.0 release](https://github.com/Gangadhararao29/algoviz/releases/tag/v2.4.0), install it in VS Code (`code --install-extension algoviz-vscode-2.4.0.vsix`), open a `.cs` or `.js` file, and press **⌘⌥V** (Ctrl+Alt+V on Windows/Linux). The running line lights up in your editor, and the AlgoViz sidebar draws your data structures.
 
 <div align="center">
   <img src="algoviz-extension/media/demo.gif" alt="AlgoViz in VS Code stepping through bubble sort" width="100%" />

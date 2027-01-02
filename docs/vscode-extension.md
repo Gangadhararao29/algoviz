@@ -4,12 +4,10 @@ AlgoViz can be used directly inside your Visual Studio Code editor, providing a 
 
 ## Installation
 
-1. Open **Visual Studio Code** (or VSCodium).
-2. Go to the **Extensions** view (`Cmd+Shift+X` on Mac, `Ctrl+Shift+X` on Windows/Linux).
-3. Search for **AlgoViz** (or publisher `somyacodes`).
-4. Click **Install**.
-
-*Alternatively, you can install it directly from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=somyacodes.algoviz-vscode) or the [Open VSX Registry](https://open-vsx.org/extension/somyacodes/algoviz-vscode).*
+1. Download [`algoviz-vscode-2.4.0.vsix`](https://github.com/Gangadhararao29/algoviz/releases/download/v2.4.0/algoviz-vscode-2.4.0.vsix) from the [AlgoViz v2.4.0 release](https://github.com/Gangadhararao29/algoviz/releases/tag/v2.4.0).
+2. Install it in VS Code:
+   - **UI:** Open the **Extensions** view (`Cmd+Shift+X` on Mac, `Ctrl+Shift+X` on Windows/Linux) → click the **`...`** menu → **Install from VSIX...** → select `algoviz-vscode-2.4.0.vsix`.
+   - **CLI:** Run `code --install-extension algoviz-vscode-2.4.0.vsix`.
 
 ## Run a program
 

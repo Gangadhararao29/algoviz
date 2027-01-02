@@ -31,7 +31,7 @@ interface HomePageProps {
 }
 
 const GITHUB_URL = 'https://github.com/Gangadhararao29/algoviz';
-const VSCODE_URL = 'https://marketplace.visualstudio.com/items?itemName=somyacodes.algoviz-vscode';
+const VSCODE_URL = 'https://github.com/Gangadhararao29/algoviz/releases/tag/v2.4.0';
 
 const T = {
   docs: 'Docs',
